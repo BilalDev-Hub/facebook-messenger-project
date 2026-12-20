@@ -3,40 +3,48 @@
 
 **Project:** Facebook Messenger MVP (Clone)  
 **Course:** Software Construction and Development  
-**Selected Tech Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4 + Zustand (Frontend) | Node.js + Express + TypeScript + Socket.IO + Prisma ORM + SQLite (Backend) | Zod + Vitest + Supertest + ESLint + Prettier
+**Selected Tech Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4 + Zustand (Frontend) | Node.js + Express + TypeScript + Socket.IO + Prisma ORM v6 + SQLite (Backend) | Zod + Vitest + Supertest + ESLint + Prettier
 
 ---
 
 ## Prompt 1 — Requirements Analysis, Feature Breakdown & Tech Stack Selection
-- **Goal:** Select Facebook Messenger from the project list, list its core vs. stretch features, compare Meta's real production stack with a practical SCD-compliant stack, and establish software engineering rules before coding.
-- **Constraints Applied:** Separate MVP from stretch scope; enforce layered architecture, SOLID principles, type safety, security hygiene, and prompt logging.
+- **Goal:** Select Facebook Messenger from the project assignment list, categorize core MVP vs. stretch features, compare Meta's real production stack with a practical SCD-compliant stack, and establish software engineering rules before coding.
+- **Constraints Applied:** Separate MVP from stretch scope; enforce layered architecture, SOLID principles, strict type safety, security hygiene, and prompt logging.
 - **Outcome:** Finalized **Option A (Full-Stack TypeScript)** and committed to **Core MVP** first (Auth, 1-on-1 & group real-time chat, reactions/replies/edit/unsend, media uploads, search, chat customization, presence/typing/read receipts).
 
 ## Prompt 2 — Phase 0: Environment Setup, Monorepo & Governance Docs
 - **Goal:** Install Node.js LTS & Git, initialize Git repository, create root monorepo scripts, and write `docs/SRS.md`, `docs/ARCHITECTURE.md`, `docs/AI_CONSTRAINTS.md`, and `docs/PROMPT_LOG.md`.
 - **Constraints Applied:** Clean repository structure (`shared/`, `server/`, `client/`, `docs/`), strict `.gitignore` preventing secrets/databases/uploads from being committed, documented Mermaid architecture and ER diagrams.
-- **Outcome:** *(Updated upon phase verification)*
+- **Outcome:** Completed. Installed Node.js LTS `v26.15.1` and Git `v2.56.1.2`, initialized repository, committed `chore: scaffold project structure and SCD documentation` (`500c3cb`).
 
 ## Prompt 3 — Shared Contracts Package (`@messenger/shared`)
 - **Goal:** Define single-source-of-truth TypeScript DTOs, typed Socket.IO event contracts, and Messenger theme definitions.
 - **Constraints Applied:** Zero `any`, strict TypeScript compilation, union string types aligned with SQLite schema.
-- **Outcome:** *(Pending)*
+- **Outcome:** Completed. Created `shared/src/types.ts`, `shared/src/socket-events.ts`, `shared/src/themes.ts`, and `shared/src/index.ts`. Built cleanly with `tsc`.
 
 ## Prompt 4 — Backend Core, Prisma Schema & Auth/Messaging APIs
 - **Goal:** Implement normalized Prisma SQLite schema, repository interfaces & adapters, DI-based services, Zod validators, security/upload middleware, Express routes, and seed script.
-- **Constraints Applied:** Strict `routes → controllers → services → repositories` layering, `bcryptjs` hashing, rotating refresh tokens, MIME/size upload checks, centralized error handling.
-- **Outcome:** *(Pending)*
+- **Constraints Applied:** Strict `routes → controllers → services → repositories` layering, `bcryptjs` password hashing, rotating SHA-256-hashed HTTP-only refresh tokens, MIME allowlist & 10 MB upload cap, centralized error handling (`errorMiddleware` + `AppError`).
+- **Outcome:** Completed. Applied Prisma migration `20261220121504_init`, generated Prisma Client `v6.19.3`, and seeded 4 demo accounts (`ali@messenger.demo`, `sara@messenger.demo`, `omar@messenger.demo`, `zara@messenger.demo`, password `Password123!`) plus 3 conversations (`SCD Project Team`, direct Berry chat, direct Ocean chat).
 
 ## Prompt 5 — Real-Time Socket.IO Engine & Automated Test Suite
 - **Goal:** Build JWT-authenticated Socket.IO gateway with presence, typing, messages, reactions, and read receipts, plus unit, API integration, and real-time socket tests.
-- **Constraints Applied:** Isolated `test.db` for integration tests, mocked repositories for unit tests, Zod validation on every socket event.
-- **Outcome:** *(Pending)*
+- **Constraints Applied:** Isolated `test.db` for integration tests, mocked repositories for unit tests, Zod validation on every socket event, typed `RealtimeEmitter` adapter so REST mutations also broadcast live.
+- **Issue Caught & Fixed by Tests:** Integration testing uncovered a real Socket.IO race condition where handlers were attached after `await socket.join(...)` inside `io.on('connection')`. Fixed `server/src/socket/index.ts` to register `conversation` and `message` handlers synchronously on connection before awaiting room joins.
+- **Outcome:** Completed. All **5 test files / 17 tests passed** (`unit/auth.service.test.ts`, `unit/message.service.test.ts`, `integration/auth.api.test.ts`, `integration/conversation.api.test.ts`, `integration/socket.test.ts`).
 
 ## Prompt 6 — Authentic Facebook Messenger React Frontend
 - **Goal:** Build the 3-pane Facebook Messenger web UI (Chats sidebar, Active Now strip, real-time message thread with grouping/replies/reactions/seen avatars, info drawer, Light/Dark mode, 6 themes, profile & group modals).
-- **Constraints Applied:** Tailwind CSS v4 class-based dark mode, Zustand state stores, silent JWT refresh interceptor, strict TypeScript & ESLint with zero `any`.
-- **Outcome:** *(Pending)*
+- **Constraints Applied:** Tailwind CSS v4 class-based dark mode (`@custom-variant dark`), Zustand state stores, silent JWT refresh interceptor, strict TypeScript & ESLint with zero `any`.
+- **Outcome:** Completed. `client` passed `tsc --noEmit`, `eslint` (0 errors, 0 warnings), and Vite production build (`dist/assets/index-COxAxlnY.js`, `370.03 kB` gzipped `106.97 kB`).
 
 ## Prompt 7 — End-to-End Verification & Documentation
 - **Goal:** Run full `typecheck`, `lint`, `test`, `build`, smoke-test running API, finalize `README.md` with 2-window live lab demo guide, and update this log.
-- **Outcome:** *(Pending)*
+- **Verification Results:**
+  - `server`: `typecheck` PASS | `lint` PASS (0 errors) | `vitest run` PASS (**5 files, 17/17 tests**) | `build` PASS
+  - `client`: `typecheck` PASS | `lint` PASS (0 errors) | `vite build` PASS
+  - Live Smoke Test (`node dist/server.js`):
+    - `GET /api/health` → `200 OK` (`{"status":"ok","service":"facebook-messenger-mvp"}`)
+    - `POST /api/auth/login` (`ali@messenger.demo`) → `200 OK` (JWT returned)
+    - `GET /api/conversations` → `200 OK` (`3` seeded conversations returned)
+- **Outcome:** Complete and ready for final lab demonstration.
