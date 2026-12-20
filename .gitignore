@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+build/
+**/build/
+
+# Environment variables
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# SQLite databases
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+**/*.db
+**/*.db-journal
+
+# Uploads (keep directory placeholder)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Testing & Coverage
+coverage/
+**/coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
