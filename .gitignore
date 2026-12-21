@@ -23,8 +23,8 @@ build/
 **/*.db-journal
 
 # Uploads (keep directory placeholder)
-server/uploads/*
-!server/uploads/.gitkeep
+backend/uploads/*
+!backend/uploads/.gitkeep
 
 # Testing & Coverage
 coverage/

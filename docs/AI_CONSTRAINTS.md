@@ -11,7 +11,7 @@ Every prompt and code generation step in this repository MUST comply with the fo
 2. **SOLID Principles & Design Patterns**
    - **Single Responsibility:** Each file/module owns one cohesive concern (auth, users, conversations, messages, presence, uploads).
    - **Dependency Inversion:** Services depend on repository interfaces (`IUserRepository`, `IConversationRepository`, `IMessageRepository`, `IBlockRepository`, `IRefreshTokenRepository`), injected via constructors.
-   - **DRY & Shared Contracts:** Common DTOs, themes, and Socket.IO event signatures live in `shared/` and are reused by both `server/` and `client/`.
+   - **DRY & Shared Contracts:** Common DTOs, themes, and Socket.IO event signatures live in `shared/` and are reused by both `backend/` and `frontend/`.
 
 3. **Strict Type Safety**
    - TypeScript `strict: true`, `noUnusedLocals: true`, `noImplicitReturns: true` across all packages.

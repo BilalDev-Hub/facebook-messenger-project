@@ -37,11 +37,11 @@ Facebook Messenger/
 │   ├── AI_CONSTRAINTS.md   # Engineering rules restricting AI to best practices
 │   └── PROMPT_LOG.md       # Prompt engineering report (Submission #2)
 ├── shared/                 # Shared TypeScript DTOs, themes & Socket.IO contracts
-├── server/                 # Clean layered backend (routes -> controllers -> services -> repositories)
+├── backend/                # Clean layered backend (routes -> controllers -> services -> repositories)
 │   ├── prisma/             # SQLite schema, migrations & idempotent seed script
 │   ├── src/                # App factory, middleware, DI services, Prisma repos, Socket.IO gateway
 │   └── tests/              # Unit (mocked repos), API integration (Supertest) & Socket.IO tests
-└── client/                 # Authentic 3-pane Facebook Messenger React UI
+└── frontend/               # Authentic 3-pane Facebook Messenger React UI
 ```
 
 ---
@@ -59,10 +59,12 @@ npm run db:migrate -- --name init
 npm run db:seed
 ```
 
-### 3. Run Both Server & Client
+### 3. Run Both Backend & Frontend
 ```bash
 npm run dev
 ```
+> **Windows PowerShell tip:** If `npm` is blocked by execution policy, use `npm.cmd run dev` instead (or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once).
+
 - **Frontend:** `http://localhost:5173`
 - **Backend API:** `http://localhost:4000` (`GET /api/health`)
 
@@ -87,8 +89,8 @@ npm run dev
 ## Quality & Verification Commands
 
 ```bash
-npm run typecheck   # Strict TypeScript check across shared, server & client
+npm run typecheck   # Strict TypeScript check across shared, backend & frontend
 npm run lint        # ESLint check (explicit `any` forbidden)
 npm run test        # Vitest unit, API integration & Socket.IO real-time tests
-npm run build       # Production build for shared, server & client
+npm run build       # Production build for shared, backend & frontend
 ```

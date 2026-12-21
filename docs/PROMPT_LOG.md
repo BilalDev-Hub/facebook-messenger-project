@@ -48,3 +48,8 @@
     - `POST /api/auth/login` (`ali@messenger.demo`) → `200 OK` (JWT returned)
     - `GET /api/conversations` → `200 OK` (`3` seeded conversations returned)
 - **Outcome:** Complete and ready for final lab demonstration.
+
+## Prompt 8 — Directory Structure Reorganization (`backend/`, `frontend/`, `shared/`, `docs/`)
+- **Goal:** Reorganize the workspace into clearer top-level folders by renaming `server/` → `backend/` and `client/` → `frontend/` while keeping `docs/` and `shared/`.
+- **Constraints Applied:** Preserve database (`backend/prisma/dev.db`), environment config, and uploads; update all package names, scripts, `.gitignore`, and documentation references; re-run full verification gates before committing.
+- **Outcome:** Completed. Moved `server/` → `backend/` and `client/` → `frontend/`, updated package names/scripts/`.gitignore`/docs, regenerated Prisma Client (`v6.19.3`), and verified `typecheck` (0 errors), `lint` (0 errors), `test` (5/5 files, 17/17 tests), and `build` (all 3 packages green).

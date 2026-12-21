@@ -164,10 +164,10 @@ erDiagram
 
 | Pattern | Where Applied | Purpose |
 |---|---|---|
-| **Repository Pattern** | `server/src/repositories/` | Decouples business logic from Prisma/SQLite queries via explicit interfaces (`IUserRepository`, `IMessageRepository`, etc.). |
-| **Dependency Injection** | `server/src/services/` & `server/src/app.ts` | Services accept repository interfaces through their constructors, enabling isolated unit testing with mock repositories. |
-| **Composition Root / Factory** | `createApp()` in `server/src/app.ts` | Wires concrete repositories, services, middleware, and controllers in one place for both production server startup and integration tests. |
-| **Middleware Chain** | `server/src/middleware/` | Composable Helmet, CORS, rate limit, auth, Zod validation, upload, and centralized error handling pipelines. |
-| **Event Handler Registry** | `server/src/socket/handlers/` | Separates Socket.IO events by domain (`presence`, `conversation`, `message`). |
+| **Repository Pattern** | `backend/src/repositories/` | Decouples business logic from Prisma/SQLite queries via explicit interfaces (`IUserRepository`, `IMessageRepository`, etc.). |
+| **Dependency Injection** | `backend/src/services/` & `backend/src/app.ts` | Services accept repository interfaces through their constructors, enabling isolated unit testing with mock repositories. |
+| **Composition Root / Factory** | `createApp()` in `backend/src/app.ts` | Wires concrete repositories, services, middleware, and controllers in one place for both production server startup and integration tests. |
+| **Middleware Chain** | `backend/src/middleware/` | Composable Helmet, CORS, rate limit, auth, Zod validation, upload, and centralized error handling pipelines. |
+| **Event Handler Registry** | `backend/src/socket/handlers/` | Separates Socket.IO events by domain (`presence`, `conversation`, `message`). |
 | **Observer / Pub-Sub** | Socket.IO rooms (`user:<id>`, `conv:<id>`) & Zustand stores | Pushes real-time state updates cleanly to subscribed clients and UI components. |
 | **Shared Contract DTOs** | `shared/src/` | Single source of truth for REST payloads, themes, and typed Socket.IO events across client and server. |
