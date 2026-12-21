@@ -2,8 +2,10 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
 import type { PrismaClient } from '@prisma/client';
 import { env } from './config/env.js';
+import { openApiSpec } from './docs/openapi.js';
 import { AuthController } from './controllers/auth.controller.js';
 import { ConversationController } from './controllers/conversation.controller.js';
 import { MessageController } from './controllers/message.controller.js';
@@ -80,6 +82,7 @@ export function createApp(prisma: PrismaClient): AppContext {
   // Global Security & Parsing Middleware
   app.use(
     helmet({
+      contentSecurityPolicy: false,
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     }),
   );
@@ -106,6 +109,16 @@ export function createApp(prisma: PrismaClient): AppContext {
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok', service: 'facebook-messenger-mvp' });
   });
+
+  // Interactive OpenAPI / Swagger Docs
+  app.get('/api/docs.json', (_req, res) => {
+    res.status(200).json(openApiSpec);
+  });
+  app.use(
+    '/api/docs',
+    swaggerUi.serve,
+    swaggerUi.setup(openApiSpec, { customSiteTitle: 'Messenger API Docs' }),
+  );
 
   // API Routes
   app.use('/api/auth', createAuthRoutes(authController));

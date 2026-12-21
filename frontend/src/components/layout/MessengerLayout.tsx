@@ -46,7 +46,7 @@ export function MessengerLayout() {
   const bucket = activeConversation ? messagesByConv[activeConversation.id] : undefined;
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-white dark:bg-[#1c1e21]">
+    <div className="flex h-full w-full overflow-hidden bg-[#f6f7f9] dark:bg-[#141518]">
       {/* Left Sidebar */}
       <div className={`${mobileView === 'chat' ? 'hidden md:flex' : 'flex w-full md:w-auto'}`}>
         <ChatSidebar />
@@ -54,7 +54,7 @@ export function MessengerLayout() {
 
       {/* Center Chat Pane */}
       <main
-        className={`min-w-0 flex-1 flex-col bg-white dark:bg-[#1c1e21] ${
+        className={`min-w-0 flex-1 flex-col bg-[#f6f7f9] dark:bg-[#141518] ${
           mobileView === 'sidebar' ? 'hidden md:flex' : 'flex'
         }`}
       >

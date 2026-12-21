@@ -93,7 +93,7 @@ export function MessageBubble({
 
   return (
     <div
-      className={`group relative flex flex-col ${isOwn ? 'items-end' : 'items-start'} ${
+      className={`msg-enter group relative flex flex-col ${isOwn ? 'items-end' : 'items-start'} ${
         isFirstInGroup ? 'mt-2.5' : 'mt-0.5'
       }`}
       onMouseLeave={() => {
@@ -208,7 +208,7 @@ export function MessageBubble({
                   className={`${radiusClass} px-3.5 py-2 text-[14.5px] leading-snug break-words whitespace-pre-wrap ${
                     isOwn
                       ? 'shadow-xs'
-                      : 'bg-[#f0f2f5] text-slate-900 dark:bg-[#303030] dark:text-[#e4e6eb]'
+                      : 'border border-black/6 bg-white text-[#111318] dark:border-white/6 dark:bg-[#222428] dark:text-[#eceef2]'
                   }`}
                   style={
                     isOwn
@@ -243,8 +243,8 @@ export function MessageBubble({
                   onClick={() => void reactToMessage(message.id, emoji)}
                   className={`flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[11px] shadow-xs transition hover:scale-105 ${
                     info.reactedByMe
-                      ? 'border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-500/50 dark:bg-blue-900/40 dark:text-blue-200'
-                      : 'border-white bg-white text-slate-700 dark:border-[#242526] dark:bg-[#3a3b3c] dark:text-slate-200'
+                      ? 'border-[#0084FF]/40 bg-blue-50 text-blue-700 dark:border-[#0084FF]/50 dark:bg-[#0084FF]/20 dark:text-blue-200'
+                      : 'border-black/8 bg-white text-[#111318] dark:border-white/10 dark:bg-[#25272c] dark:text-[#eceef2]'
                   }`}
                 >
                   <span>{emoji}</span>

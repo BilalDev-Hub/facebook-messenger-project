@@ -87,19 +87,19 @@ export function ChatSidebar() {
   };
 
   return (
-    <aside className="flex h-full w-full flex-col border-r border-slate-200 bg-white md:w-80 lg:w-[340px] dark:border-[#3e4042] dark:bg-[#242526]">
+    <aside className="flex h-full w-full flex-col border-r border-black/8 bg-white md:w-80 lg:w-[336px] dark:border-white/8 dark:bg-[#1b1c1f]">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
+      <div className="flex items-center justify-between px-4 pt-3.5 pb-2.5">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setActiveModal('profile')}
-            className="rounded-full ring-2 ring-transparent transition hover:ring-blue-500/40"
+            className="rounded-full ring-2 ring-transparent transition hover:ring-[#0084FF]/40"
             title="Profile & settings"
           >
             <Avatar name={user.displayName} src={user.avatarUrl} size="md" isOnline />
           </button>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-[22px] font-bold tracking-tight text-[#111318] dark:text-white">
             Chats
           </h1>
         </div>
@@ -108,48 +108,55 @@ export function ChatSidebar() {
           <button
             type="button"
             onClick={toggleDarkMode}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-slate-200 dark:bg-[#3a3b3c] dark:text-slate-200 dark:hover:bg-[#4e4f50]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-[#525866] transition hover:border-black/8 hover:bg-[#f2f4f7] hover:text-[#111318] dark:text-[#a1a7b3] dark:hover:border-white/8 dark:hover:bg-[#25272c] dark:hover:text-white"
             title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
           >
-            {darkMode ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+            {darkMode ? (
+              <Sun className="h-[17px] w-[17px]" strokeWidth={1.75} />
+            ) : (
+              <Moon className="h-[17px] w-[17px]" strokeWidth={1.75} />
+            )}
           </button>
           <button
             type="button"
             onClick={() => setActiveModal('new-group')}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-slate-200 dark:bg-[#3a3b3c] dark:text-slate-200 dark:hover:bg-[#4e4f50]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-[#525866] transition hover:border-black/8 hover:bg-[#f2f4f7] hover:text-[#111318] dark:text-[#a1a7b3] dark:hover:border-white/8 dark:hover:bg-[#25272c] dark:hover:text-white"
             title="Create group chat"
           >
-            <Users className="h-[18px] w-[18px]" />
+            <Users className="h-[17px] w-[17px]" strokeWidth={1.75} />
           </button>
           <button
             type="button"
             onClick={() => setActiveModal('new-chat')}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-slate-200 dark:bg-[#3a3b3c] dark:text-slate-200 dark:hover:bg-[#4e4f50]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-[#525866] transition hover:border-black/8 hover:bg-[#f2f4f7] hover:text-[#111318] dark:text-[#a1a7b3] dark:hover:border-white/8 dark:hover:bg-[#25272c] dark:hover:text-white"
             title="New message"
           >
-            <SquarePen className="h-[18px] w-[18px]" />
+            <SquarePen className="h-[17px] w-[17px]" strokeWidth={1.75} />
           </button>
         </div>
       </div>
 
       {/* Search */}
-      <div className="px-3.5 py-2">
+      <div className="px-3.5 pb-2.5">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#767d8a]"
+            strokeWidth={1.75}
+          />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search Messenger or people..."
-            className="w-full rounded-full bg-slate-100 py-2 pr-8 pl-10 text-sm text-slate-900 placeholder-slate-500 outline-none transition focus:ring-2 focus:ring-blue-500/30 dark:bg-[#3a3b3c] dark:text-white dark:placeholder-slate-400"
+            placeholder="Search chats or people"
+            className="w-full rounded-xl border border-black/6 bg-[#f2f4f7] py-2 pr-8 pl-9 text-[13.5px] text-[#111318] placeholder-[#767d8a] outline-none transition focus:border-[#0084FF]/50 focus:bg-white focus:ring-2 focus:ring-[#0084FF]/12 dark:border-white/6 dark:bg-[#141518] dark:text-white dark:placeholder-[#7b818e] dark:focus:border-[#0084FF]/60"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-0.5 text-[#767d8a] hover:text-[#111318] dark:hover:text-white"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" strokeWidth={1.75} />
             </button>
           )}
         </div>
@@ -157,55 +164,55 @@ export function ChatSidebar() {
 
       {/* Inbox / Archived Tabs */}
       {!searchQuery && (
-        <div className="flex gap-1.5 px-3.5 pb-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('inbox')}
-            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-              activeTab === 'inbox'
-                ? 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#3a3b3c]'
-            }`}
-          >
-            <Inbox className="h-3.5 w-3.5" />
-            Inbox
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('archived')}
-            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-              activeTab === 'archived'
-                ? 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#3a3b3c]'
-            }`}
-          >
-            <Archive className="h-3.5 w-3.5" />
-            Archived
-            {archivedConversations.length > 0 && (
-              <span className="rounded-full bg-slate-200 px-1.5 text-[10px] dark:bg-[#4e4f50]">
-                {archivedConversations.length}
-              </span>
-            )}
-          </button>
+        <div className="px-3.5 pb-2.5">
+          <div className="grid grid-cols-2 rounded-xl border border-black/6 bg-[#f2f4f7] p-0.5 dark:border-white/6 dark:bg-[#141518]">
+            <button
+              type="button"
+              onClick={() => setActiveTab('inbox')}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
+                activeTab === 'inbox'
+                  ? 'bg-white text-[#111318] shadow-xs dark:bg-[#25272c] dark:text-white'
+                  : 'text-[#525866] hover:text-[#111318] dark:text-[#8c93a0] dark:hover:text-white'
+              }`}
+            >
+              <Inbox className="h-3.5 w-3.5" strokeWidth={1.75} />
+              Inbox
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('archived')}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
+                activeTab === 'archived'
+                  ? 'bg-white text-[#111318] shadow-xs dark:bg-[#25272c] dark:text-white'
+                  : 'text-[#525866] hover:text-[#111318] dark:text-[#8c93a0] dark:hover:text-white'
+              }`}
+            >
+              <Archive className="h-3.5 w-3.5" strokeWidth={1.75} />
+              Archived
+              {archivedConversations.length > 0 && (
+                <span className="rounded-md bg-black/8 px-1.5 text-[10px] tabular-nums dark:bg-white/12">
+                  {archivedConversations.length}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
       )}
 
       {/* Active Now Strip */}
       {!searchQuery && activeUsers.length > 0 && (
-        <div className="border-b border-slate-100 px-3.5 pb-3 dark:border-[#3e4042]">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-            Active Now
-          </p>
-          <div className="flex gap-3 overflow-x-auto pb-1">
+        <div className="border-b border-black/8 px-3.5 pb-3 dark:border-white/8">
+          <p className="mb-2 text-xs font-medium text-[#767d8a] dark:text-[#7b818e]">Active now</p>
+          <div className="flex gap-3 overflow-x-auto pb-0.5">
             {activeUsers.map((person) => (
               <button
                 key={person.id}
                 type="button"
                 onClick={() => void handleStartDirect(person.id)}
-                className="flex w-12 shrink-0 flex-col items-center gap-1 text-center"
+                className="flex w-12 shrink-0 flex-col items-center gap-1 text-center transition hover:opacity-85"
               >
                 <Avatar name={person.displayName} src={person.avatarUrl} size="md" isOnline />
-                <span className="w-full truncate text-[11px] text-slate-600 dark:text-slate-300">
+                <span className="w-full truncate text-[11px] font-medium text-[#525866] dark:text-[#a1a7b3]">
                   {person.displayName.split(' ')[0]}
                 </span>
               </button>

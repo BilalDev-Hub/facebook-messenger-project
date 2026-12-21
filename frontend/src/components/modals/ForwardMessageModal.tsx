@@ -62,7 +62,10 @@ export function ForwardMessageModal({ message, onClose }: ForwardMessageModalPro
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#242526]">
+      <div
+        className="modal-enter w-full max-w-md rounded-2xl border border-black/8 bg-white p-5 dark:border-white/10 dark:bg-[#1b1c1f]"
+        style={{ boxShadow: 'var(--shadow-popover)' }}
+      >
         <div className="mb-3 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
             <Forward className="h-5 w-5 text-[#0084FF]" />

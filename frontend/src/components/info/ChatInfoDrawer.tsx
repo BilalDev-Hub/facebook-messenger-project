@@ -199,8 +199,8 @@ export function ChatInfoDrawer({ conversation, currentUserId }: ChatInfoDrawerPr
   const fileAttachments = attachments.filter((a) => !a.mimeType.startsWith('image/'));
 
   return (
-    <aside className="flex h-full w-72 shrink-0 flex-col border-l border-slate-200 bg-white lg:w-80 dark:border-[#3e4042] dark:bg-[#242526]">
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 px-4 dark:border-[#3e4042]">
+    <aside className="flex h-full w-72 shrink-0 flex-col border-l border-black/8 bg-white lg:w-80 dark:border-white/8 dark:bg-[#1b1c1f]">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-black/8 px-4 dark:border-white/8">
         <span className="text-sm font-semibold text-slate-900 dark:text-white">Chat Info</span>
         <button
           type="button"

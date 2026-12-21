@@ -34,7 +34,7 @@ export function ChatHeader({ conversation, currentUserId }: ChatHeaderProps) {
         : '';
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-3 shadow-xs dark:border-[#3e4042] dark:bg-[#242526]">
+    <header className="flex h-16 shrink-0 items-center justify-between border-b border-black/8 bg-white px-4 dark:border-white/8 dark:bg-[#1b1c1f]">
       <div className="flex min-w-0 items-center gap-2.5">
         <button
           type="button"

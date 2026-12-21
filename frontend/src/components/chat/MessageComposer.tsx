@@ -252,7 +252,7 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
   }
 
   return (
-    <div className="relative border-t border-slate-200 bg-white px-3 py-2.5 dark:border-[#3e4042] dark:bg-[#242526]">
+    <div className="relative border-t border-black/8 bg-white px-4 py-3 dark:border-white/8 dark:bg-[#1b1c1f]">
       {/* Reply / Edit Banner */}
       {(replyToMessage || editingMessage) && (
         <div className="mb-2 flex items-center justify-between rounded-xl bg-slate-100 px-3 py-1.5 text-xs dark:bg-[#3a3b3c]">
@@ -359,7 +359,7 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
             </button>
           )}
 
-          <div className="relative flex flex-1 items-center rounded-3xl bg-[#f0f2f5] px-4 py-1.5 dark:bg-[#3a3b3c]">
+          <div className="relative flex flex-1 items-center rounded-2xl border border-black/8 bg-[#f2f4f7] px-4 py-1.5 transition focus-within:border-[#0084FF]/45 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0084FF]/12 dark:border-white/8 dark:bg-[#141518] dark:focus-within:border-[#0084FF]/60 dark:focus-within:bg-[#141518]">
             <textarea
               ref={textareaRef}
               rows={1}

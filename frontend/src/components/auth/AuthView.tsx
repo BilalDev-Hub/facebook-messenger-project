@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Moon, Sparkles, Sun } from 'lucide-react';
+import { Eye, EyeOff, FileCode2, Moon, Sun } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useUiStore } from '../../store/uiStore';
 import { MessengerLogo } from '../common/MessengerLogo';
 
 const DEMO_ACCOUNTS = [
-  { name: 'Ali Khan', email: 'ali@messenger.demo', role: 'Admin in SCD Team' },
-  { name: 'Sara Ahmed', email: 'sara@messenger.demo', role: 'Frontend Lead' },
-  { name: 'Omar Raza', email: 'omar@messenger.demo', role: 'Backend Lead' },
-  { name: 'Zara Malik', email: 'zara@messenger.demo', role: 'UI/UX Designer' },
+  { name: 'Ali Khan', email: 'ali@messenger.demo', role: 'Group admin' },
+  { name: 'Sara Ahmed', email: 'sara@messenger.demo', role: 'Frontend' },
+  { name: 'Omar Raza', email: 'omar@messenger.demo', role: 'Backend' },
+  { name: 'Zara Malik', email: 'zara@messenger.demo', role: 'Design' },
 ];
 
 export function AuthView() {
@@ -37,7 +37,7 @@ export function AuthView() {
         await register({ email, username, displayName, password });
       }
     } catch {
-      // Error already surfaced in authStore
+      // Error surfaced via authStore
     }
   };
 
@@ -49,37 +49,65 @@ export function AuthView() {
   };
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto bg-gradient-to-br from-blue-50 via-white to-purple-50 p-4 dark:from-[#18191a] dark:via-[#1c1e21] dark:to-[#1e1b2e]">
-      <button
-        type="button"
-        onClick={toggleDarkMode}
-        className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-slate-600 shadow-sm backdrop-blur transition hover:bg-white dark:bg-[#242526] dark:text-slate-300 dark:hover:bg-[#3a3b3c]"
-        title="Toggle theme"
-      >
-        {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-      </button>
+    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto bg-[#f6f7f9] p-5 text-[#111318] dark:bg-[#111214] dark:text-[#eceef2]">
+      <div className="absolute top-5 right-5 flex items-center gap-2">
+        <a
+          href="/api/docs"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/8 bg-white px-3 text-xs font-medium text-[#525866] transition hover:border-black/15 hover:text-[#111318] dark:border-white/10 dark:bg-[#1b1c1f] dark:text-[#a1a7b3] dark:hover:border-white/20 dark:hover:text-white"
+        >
+          <FileCode2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+          API docs
+        </a>
+        <button
+          type="button"
+          onClick={toggleDarkMode}
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/8 bg-white text-[#525866] transition hover:border-black/15 hover:text-[#111318] dark:border-white/10 dark:bg-[#1b1c1f] dark:text-[#a1a7b3] dark:hover:border-white/20 dark:hover:text-white"
+          title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-label="Toggle theme"
+        >
+          {darkMode ? (
+            <Sun className="h-4 w-4" strokeWidth={1.75} />
+          ) : (
+            <Moon className="h-4 w-4" strokeWidth={1.75} />
+          )}
+        </button>
+      </div>
 
-      <div className="grid w-full max-w-4xl items-center gap-8 md:grid-cols-2">
-        {/* Brand column */}
-        <div className="hidden flex-col space-y-5 md:flex">
+      <div className="grid w-full max-w-4xl items-center gap-10 md:grid-cols-[1.08fr_0.92fr]">
+        {/* Left editorial column */}
+        <div className="hidden flex-col space-y-6 md:flex">
           <div className="flex items-center gap-3">
-            <MessengerLogo size={54} />
-            <span className="bg-gradient-to-r from-[#0084FF] via-[#A033FF] to-[#FF5280] bg-clip-text text-4xl font-extrabold tracking-tight text-transparent">
+            <MessengerLogo size={42} />
+            <span
+              className="text-2xl font-bold tracking-tight text-[#111318] dark:text-white"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
               Messenger
             </span>
           </div>
-          <h1 className="text-3xl leading-tight font-bold text-slate-900 dark:text-white">
-            Hang out anytime, anywhere.
-          </h1>
-          <p className="text-base leading-relaxed text-slate-600 dark:text-slate-400">
-            Real-time 1-on-1 & group messaging with reactions, replies, typing indicators, read
-            receipts, custom themes, and dark mode — built with clean layered TypeScript
-            architecture.
-          </p>
-          <div className="rounded-2xl border border-slate-200/80 bg-white/70 p-4 backdrop-blur dark:border-[#3e4042] dark:bg-[#242526]/80">
-            <div className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400">
-              <Sparkles className="h-3.5 w-3.5" />
-              Demo Accounts (Password: Password123!)
+
+          <div className="space-y-3">
+            <h1 className="text-[38px] leading-[1.12] font-extrabold tracking-tight text-[#111318] dark:text-white">
+              Direct messaging,
+              <br />
+              built for clarity.
+            </h1>
+            <p className="max-w-md text-[15px] leading-relaxed text-[#525866] dark:text-[#a1a7b3]">
+              Real-time 1-on-1 and group chats with voice notes, media sharing, message forwarding,
+              read receipts, and custom themes.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-black/8 bg-white p-4 dark:border-white/8 dark:bg-[#1b1c1f]">
+            <div className="mb-3 flex items-baseline justify-between">
+              <span className="text-xs font-semibold text-[#111318] dark:text-white">
+                Sample accounts
+              </span>
+              <span className="text-xs text-[#767d8a] tabular-nums dark:text-[#7b818e]">
+                Password: Password123!
+              </span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {DEMO_ACCOUNTS.map((acc) => (
@@ -87,56 +115,62 @@ export function AuthView() {
                   key={acc.email}
                   type="button"
                   onClick={() => fillDemo(acc.email)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-left transition hover:border-blue-400 hover:bg-blue-50/50 dark:border-[#3e4042] dark:bg-[#3a3b3c] dark:hover:border-blue-500"
+                  className="flex flex-col rounded-xl border border-black/8 bg-[#f8f9fb] px-3 py-2.5 text-left transition hover:border-[#0084FF]/45 hover:bg-white dark:border-white/8 dark:bg-[#222428] dark:hover:border-[#0084FF]/60 dark:hover:bg-[#282a2f]"
                 >
-                  <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <span className="text-[13.5px] font-semibold text-[#111318] dark:text-white">
                     {acc.name}
-                  </div>
-                  <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                  </span>
+                  <span className="truncate text-xs text-[#767d8a] dark:text-[#8c93a0]">
                     {acc.role}
-                  </div>
+                  </span>
                 </button>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Form card */}
-        <div className="w-full rounded-3xl border border-slate-200/80 bg-white p-7 shadow-xl shadow-slate-900/5 dark:border-[#3e4042] dark:bg-[#242526]">
+        {/* Right sign-in card */}
+        <div
+          className="modal-enter w-full rounded-2xl border border-black/8 bg-white p-7 dark:border-white/10 dark:bg-[#1b1c1f]"
+          style={{ boxShadow: 'var(--shadow-card)' }}
+        >
           <div className="mb-6 flex items-center justify-center gap-2.5 md:hidden">
-            <MessengerLogo size={38} />
-            <span className="bg-gradient-to-r from-[#0084FF] via-[#A033FF] to-[#FF5280] bg-clip-text text-2xl font-extrabold text-transparent">
+            <MessengerLogo size={36} />
+            <span
+              className="text-2xl font-bold tracking-tight text-[#111318] dark:text-white"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
               Messenger
             </span>
           </div>
 
-          <div className="mb-6 flex rounded-xl bg-slate-100 p-1 dark:bg-[#3a3b3c]">
+          <div className="mb-6 grid grid-cols-2 rounded-xl border border-black/6 bg-[#f2f4f7] p-1 dark:border-white/8 dark:bg-[#141518]">
             <button
               type="button"
               onClick={() => switchMode('login')}
-              className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${
+              className={`rounded-lg py-2 text-[13.5px] font-semibold transition ${
                 mode === 'login'
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-[#242526] dark:text-white'
-                  : 'text-slate-500 dark:text-slate-400'
+                  ? 'bg-white text-[#111318] shadow-xs dark:bg-[#26282d] dark:text-white'
+                  : 'text-[#525866] hover:text-[#111318] dark:text-[#8c93a0] dark:hover:text-white'
               }`}
             >
-              Sign In
+              Sign in
             </button>
             <button
               type="button"
               onClick={() => switchMode('register')}
-              className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${
+              className={`rounded-lg py-2 text-[13.5px] font-semibold transition ${
                 mode === 'register'
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-[#242526] dark:text-white'
-                  : 'text-slate-500 dark:text-slate-400'
+                  ? 'bg-white text-[#111318] shadow-xs dark:bg-[#26282d] dark:text-white'
+                  : 'text-[#525866] hover:text-[#111318] dark:text-[#8c93a0] dark:hover:text-white'
               }`}
             >
-              Create Account
+              Create account
             </button>
           </div>
 
           {error && (
-            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-300">
+            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[13px] text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
               {error}
             </div>
           )}
@@ -144,7 +178,7 @@ export function AuthView() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'login' ? (
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-medium text-[#525866] dark:text-[#a1a7b3]">
                   Email or username
                 </label>
                 <input
@@ -153,13 +187,13 @@ export function AuthView() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="ali@messenger.demo"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#3e4042] dark:bg-[#3a3b3c] dark:text-white dark:focus:bg-[#3a3b3c]"
+                  className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white dark:focus:border-[#0084FF]"
                 />
               </div>
             ) : (
               <>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                  <label className="mb-1.5 block text-xs font-medium text-[#525866] dark:text-[#a1a7b3]">
                     Full name
                   </label>
                   <input
@@ -168,12 +202,12 @@ export function AuthView() {
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Ayesha Tariq"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#3e4042] dark:bg-[#3a3b3c] dark:text-white"
+                    className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <label className="mb-1.5 block text-xs font-medium text-[#525866] dark:text-[#a1a7b3]">
                       Username
                     </label>
                     <input
@@ -182,11 +216,11 @@ export function AuthView() {
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="ayesha_t"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#3e4042] dark:bg-[#3a3b3c] dark:text-white"
+                      className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <label className="mb-1.5 block text-xs font-medium text-[#525866] dark:text-[#a1a7b3]">
                       Email
                     </label>
                     <input
@@ -195,7 +229,7 @@ export function AuthView() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="ayesha@demo.com"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#3e4042] dark:bg-[#3a3b3c] dark:text-white"
+                      className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white"
                     />
                   </div>
                 </div>
@@ -203,7 +237,7 @@ export function AuthView() {
             )}
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+              <label className="mb-1.5 block text-xs font-medium text-[#525866] dark:text-[#a1a7b3]">
                 Password
               </label>
               <div className="relative">
@@ -213,15 +247,20 @@ export function AuthView() {
                   minLength={mode === 'register' ? 8 : 1}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={mode === 'register' ? 'At least 8 characters' : 'Enter your password'}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 pr-10 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#3e4042] dark:bg-[#3a3b3c] dark:text-white"
+                  placeholder={mode === 'register' ? 'At least 8 characters' : 'Enter password'}
+                  className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 pr-10 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-[#767d8a] hover:text-[#111318] dark:hover:text-white"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" strokeWidth={1.75} />
+                  ) : (
+                    <Eye className="h-4 w-4" strokeWidth={1.75} />
+                  )}
                 </button>
               </div>
             </div>
@@ -229,20 +268,16 @@ export function AuthView() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full rounded-xl bg-gradient-to-r from-[#0084FF] to-[#0066EE] py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-500/25 transition hover:brightness-110 disabled:opacity-60"
+              className="w-full rounded-xl bg-[#0084FF] py-2.5 text-sm font-semibold text-white transition hover:bg-[#0073e6] active:scale-[0.99] disabled:opacity-60"
             >
-              {isLoading
-                ? 'Please wait...'
-                : mode === 'login'
-                  ? 'Continue to Messenger'
-                  : 'Create Account'}
+              {isLoading ? 'Please wait...' : mode === 'login' ? 'Sign in' : 'Create account'}
             </button>
           </form>
 
-          {/* Compact demo picker on mobile */}
-          <div className="mt-5 border-t border-slate-100 pt-4 md:hidden dark:border-[#3e4042]">
-            <p className="mb-2 text-center text-[11px] font-medium text-slate-400">
-              Quick Demo Fill (Password123!)
+          {/* Compact demo accounts on mobile */}
+          <div className="mt-5 border-t border-black/8 pt-4 md:hidden dark:border-white/8">
+            <p className="mb-2 text-center text-xs text-[#767d8a]">
+              Sample accounts (Password: Password123!)
             </p>
             <div className="flex flex-wrap justify-center gap-1.5">
               {DEMO_ACCOUNTS.map((acc) => (
@@ -250,7 +285,7 @@ export function AuthView() {
                   key={acc.email}
                   type="button"
                   onClick={() => fillDemo(acc.email)}
-                  className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-blue-100 hover:text-blue-700 dark:bg-[#3a3b3c] dark:text-slate-200"
+                  className="rounded-lg border border-black/8 bg-[#f8f9fb] px-3 py-1 text-xs font-medium text-[#111318] hover:border-[#0084FF]/50 dark:border-white/10 dark:bg-[#222428] dark:text-[#eceef2]"
                 >
                   {acc.name.split(' ')[0]}
                 </button>

@@ -120,7 +120,10 @@ export function ProfileModal({ onClose }: ProfileModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#242526]">
+      <div
+        className="modal-enter max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-black/8 bg-white p-5 dark:border-white/10 dark:bg-[#1b1c1f]"
+        style={{ boxShadow: 'var(--shadow-popover)' }}
+      >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">Profile & Settings</h2>
           <button

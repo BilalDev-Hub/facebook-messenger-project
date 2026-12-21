@@ -70,6 +70,7 @@ npm run dev
 
 - **Frontend:** `http://localhost:5173`
 - **Backend API:** `http://localhost:4000` (`GET /api/health`)
+- **Interactive API Docs (Swagger UI):** `http://localhost:4000/api/docs` (raw JSON at `/api/docs.json`)
 
 ---
 
@@ -94,6 +95,6 @@ npm run dev
 ```bash
 npm run typecheck   # Strict TypeScript check across shared, backend & frontend
 npm run lint        # ESLint check (explicit `any` forbidden)
-npm run test        # Vitest unit, API integration & Socket.IO real-time tests
+npm run test        # Vitest unit, API, Swagger & Socket.IO tests (backend) + React component tests (frontend)
 npm run build       # Production build for shared, backend & frontend
 ```

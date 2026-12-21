@@ -48,12 +48,18 @@ export function ConversationItem({
     <button
       type="button"
       onClick={onSelect}
-      className={`group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition ${
+      className={`group relative flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition ${
         isActive
-          ? 'bg-blue-50 dark:bg-blue-500/15'
-          : 'hover:bg-slate-100 dark:hover:bg-[#3a3b3c]/70'
+          ? 'bg-[#0084FF]/[0.09] dark:bg-[#0084FF]/[0.16]'
+          : 'hover:bg-[#f2f4f7] dark:hover:bg-[#25272c]'
       }`}
     >
+      {isActive && (
+        <span
+          className="absolute top-2.5 bottom-2.5 left-0 w-[3px] rounded-r-full bg-[#0084FF]"
+          aria-hidden="true"
+        />
+      )}
       {conversation.type === 'GROUP' ? (
         conversation.avatarUrl ? (
           <Avatar name={title} src={conversation.avatarUrl} size="lg" />
