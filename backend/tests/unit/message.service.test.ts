@@ -82,7 +82,7 @@ describe('MessageService (Unit with Mocked Repositories)', () => {
       addParticipants: vi.fn(),
       removeParticipant: vi.fn(),
       isParticipant: vi.fn(async (cid, uid) => cid === conv.id && (uid === 'u1' || uid === 'u2')),
-      getParticipantRole: vi.fn(async () => 'MEMBER'),
+      getParticipantRole: vi.fn(async () => 'MEMBER' as const),
       touchLastMessageAt: vi.fn(),
       updateLastReadAt: vi.fn(),
     };
