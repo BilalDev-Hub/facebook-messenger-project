@@ -24,6 +24,7 @@ function getPreviewText(conversation: ConversationDTO, currentUserId: string): s
 
   const prefix = msg.senderId === currentUserId ? 'You: ' : '';
   if (msg.content) return `${prefix}${msg.content}`;
+  if (msg.type === 'AUDIO') return `${prefix}Sent a voice message`;
   if (msg.type === 'IMAGE') return `${prefix}Sent a photo`;
   if (msg.type === 'FILE') return `${prefix}Sent a file`;
   return 'New message';
@@ -54,9 +55,13 @@ export function ConversationItem({
       }`}
     >
       {conversation.type === 'GROUP' ? (
-        <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-white">
-          <Users className="h-5 w-5" />
-        </div>
+        conversation.avatarUrl ? (
+          <Avatar name={title} src={conversation.avatarUrl} size="lg" />
+        ) : (
+          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-white">
+            <Users className="h-5 w-5" />
+          </div>
+        )
       ) : (
         <Avatar
           name={title}

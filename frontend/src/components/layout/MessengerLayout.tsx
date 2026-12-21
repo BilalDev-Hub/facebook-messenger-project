@@ -7,6 +7,7 @@ import { MessageList } from '../chat/MessageList';
 import { SearchInChatPanel } from '../chat/SearchInChatPanel';
 import { MessengerLogo } from '../common/MessengerLogo';
 import { ChatInfoDrawer } from '../info/ChatInfoDrawer';
+import { ForwardMessageModal } from '../modals/ForwardMessageModal';
 import { ImageLightbox } from '../modals/ImageLightbox';
 import { NewChatModal } from '../modals/NewChatModal';
 import { NicknamesModal } from '../modals/NicknamesModal';
@@ -29,6 +30,8 @@ export function MessengerLayout() {
     mobileView,
     activeModal,
     setActiveModal,
+    forwardingMessage,
+    setForwardingMessage,
     toastMessage,
     clearToast,
   } = useUiStore();
@@ -109,6 +112,12 @@ export function MessengerLayout() {
       )}
       {activeModal === 'nicknames' && activeConversation && (
         <NicknamesModal conversation={activeConversation} onClose={() => setActiveModal(null)} />
+      )}
+      {forwardingMessage && (
+        <ForwardMessageModal
+          message={forwardingMessage}
+          onClose={() => setForwardingMessage(null)}
+        />
       )}
 
       <ImageLightbox />

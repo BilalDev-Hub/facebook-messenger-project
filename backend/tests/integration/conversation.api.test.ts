@@ -146,4 +146,60 @@ describe('Conversations & Messages API Integration Tests', () => {
       .set('Authorization', `Bearer ${omar.token}`);
     expect(leaveRes.status).toBe(200);
   });
+
+  it('supports forwarding messages, uploading audio voice notes, and updating group avatar', async () => {
+    const ali = await registerUser(app, 'ali3@t.com', 'ali_3', 'Ali');
+    const sara = await registerUser(app, 'sara3@t.com', 'sara_3', 'Sara');
+    const omar = await registerUser(app, 'omar3@t.com', 'omar_3', 'Omar');
+
+    const directRes = await request(app)
+      .post('/api/conversations/direct')
+      .set('Authorization', `Bearer ${ali.token}`)
+      .send({ targetUserId: sara.id });
+    const directId = directRes.body.conversation.id as string;
+
+    const groupRes = await request(app)
+      .post('/api/conversations/group')
+      .set('Authorization', `Bearer ${ali.token}`)
+      .send({ name: 'Forward Target', participantIds: [omar.id] });
+    const groupId = groupRes.body.conversation.id as string;
+
+    // Upload audio voice note
+    const uploadRes = await request(app)
+      .post('/api/uploads')
+      .set('Authorization', `Bearer ${ali.token}`)
+      .attach('file', Buffer.from('fake-webm-audio-bytes'), {
+        filename: 'voice-note.webm',
+        contentType: 'audio/webm',
+      });
+    expect(uploadRes.status).toBe(201);
+    expect(uploadRes.body.file.url).toMatch(/\.webm$/);
+
+    // Send AUDIO message
+    const audioMsgRes = await request(app)
+      .post(`/api/conversations/${directId}/messages`)
+      .set('Authorization', `Bearer ${ali.token}`)
+      .send({ attachments: [uploadRes.body.file] });
+    expect(audioMsgRes.status).toBe(201);
+    expect(audioMsgRes.body.message.type).toBe('AUDIO');
+
+    // Forward message to group
+    const fwdRes = await request(app)
+      .post(`/api/messages/${audioMsgRes.body.message.id}/forward`)
+      .set('Authorization', `Bearer ${ali.token}`)
+      .send({ targetConversationIds: [groupId] });
+    expect(fwdRes.status).toBe(201);
+    expect(fwdRes.body.messages).toHaveLength(1);
+    expect(fwdRes.body.messages[0].isForwarded).toBe(true);
+    expect(fwdRes.body.messages[0].conversationId).toBe(groupId);
+    expect(fwdRes.body.messages[0].type).toBe('AUDIO');
+
+    // Update group avatar (admin)
+    const avatarRes = await request(app)
+      .patch(`/api/conversations/${groupId}`)
+      .set('Authorization', `Bearer ${ali.token}`)
+      .send({ avatarUrl: '/uploads/group-avatar.png' });
+    expect(avatarRes.status).toBe(200);
+    expect(avatarRes.body.conversation.avatarUrl).toBe('/uploads/group-avatar.png');
+  });
 });

@@ -22,7 +22,7 @@ export const listMessagesQuerySchema = z.object({
 });
 
 export const sendMessageBodySchema = z.object({
-  type: z.enum(['TEXT', 'IMAGE', 'FILE']).optional(),
+  type: z.enum(['TEXT', 'IMAGE', 'FILE', 'AUDIO']).optional(),
   content: z.string().max(4000).nullable().optional(),
   replyToId: z.string().min(1).nullable().optional(),
   attachments: z.array(attachmentSchema).max(10).optional(),
@@ -65,6 +65,10 @@ export const typingSocketSchema = z.object({
 export const receiptDeliveredSocketSchema = z.object({
   conversationId: z.string().min(1),
   messageIds: z.array(z.string().min(1)).min(1).max(200),
+});
+
+export const forwardMessageBodySchema = z.object({
+  targetConversationIds: z.array(z.string().min(1)).min(1).max(20),
 });
 
 export const receiptSeenSocketSchema = z.object({

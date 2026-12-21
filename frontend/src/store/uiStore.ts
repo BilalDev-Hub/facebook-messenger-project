@@ -1,6 +1,27 @@
 import { create } from 'zustand';
+import type { MessageDTO } from '@messenger/shared';
 
 const DARK_MODE_KEY = 'messenger_dark_mode';
+const SOUND_KEY = 'messenger_sound_enabled';
+const DESKTOP_NOTIF_KEY = 'messenger_desktop_notifications';
+
+function readBool(key: string, fallback: boolean): boolean {
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved !== null) return saved === 'true';
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeBool(key: string, value: boolean): void {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function readInitialDarkMode(): boolean {
   try {
@@ -23,15 +44,20 @@ function applyDarkClass(isDark: boolean): void {
 
 interface UiState {
   darkMode: boolean;
+  soundEnabled: boolean;
+  desktopNotificationsEnabled: boolean;
   showInfoDrawer: boolean;
   showSearchInChat: boolean;
   activeTab: 'inbox' | 'archived';
   mobileView: 'sidebar' | 'chat';
   activeModal: null | 'new-chat' | 'new-group' | 'profile' | 'theme' | 'nicknames';
+  forwardingMessage: MessageDTO | null;
   lightboxUrl: string | null;
   toastMessage: string | null;
 
   toggleDarkMode: () => void;
+  toggleSound: () => void;
+  setDesktopNotificationsEnabled: (enabled: boolean) => void;
   toggleInfoDrawer: () => void;
   setShowInfoDrawer: (show: boolean) => void;
   toggleSearchInChat: () => void;
@@ -39,6 +65,7 @@ interface UiState {
   setActiveTab: (tab: 'inbox' | 'archived') => void;
   setMobileView: (view: 'sidebar' | 'chat') => void;
   setActiveModal: (modal: UiState['activeModal']) => void;
+  setForwardingMessage: (message: MessageDTO | null) => void;
   setLightboxUrl: (url: string | null) => void;
   showToast: (message: string) => void;
   clearToast: () => void;
@@ -53,11 +80,15 @@ let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
 export const useUiStore = create<UiState>((set) => ({
   darkMode: initialDark,
+  soundEnabled: typeof window !== 'undefined' ? readBool(SOUND_KEY, true) : true,
+  desktopNotificationsEnabled:
+    typeof window !== 'undefined' ? readBool(DESKTOP_NOTIF_KEY, false) : false,
   showInfoDrawer: true,
   showSearchInChat: false,
   activeTab: 'inbox',
   mobileView: 'sidebar',
   activeModal: null,
+  forwardingMessage: null,
   lightboxUrl: null,
   toastMessage: null,
 
@@ -65,13 +96,21 @@ export const useUiStore = create<UiState>((set) => ({
     set((state) => {
       const next = !state.darkMode;
       applyDarkClass(next);
-      try {
-        localStorage.setItem(DARK_MODE_KEY, String(next));
-      } catch {
-        // Ignore storage errors
-      }
+      writeBool(DARK_MODE_KEY, next);
       return { darkMode: next };
     }),
+
+  toggleSound: () =>
+    set((state) => {
+      const next = !state.soundEnabled;
+      writeBool(SOUND_KEY, next);
+      return { soundEnabled: next };
+    }),
+
+  setDesktopNotificationsEnabled: (enabled) => {
+    writeBool(DESKTOP_NOTIF_KEY, enabled);
+    set({ desktopNotificationsEnabled: enabled });
+  },
 
   toggleInfoDrawer: () => set((state) => ({ showInfoDrawer: !state.showInfoDrawer })),
   setShowInfoDrawer: (show) => set({ showInfoDrawer: show }),
@@ -80,6 +119,7 @@ export const useUiStore = create<UiState>((set) => ({
   setActiveTab: (tab) => set({ activeTab: tab }),
   setMobileView: (view) => set({ mobileView: view }),
   setActiveModal: (modal) => set({ activeModal: modal }),
+  setForwardingMessage: (forwardingMessage) => set({ forwardingMessage }),
   setLightboxUrl: (url) => set({ lightboxUrl: url }),
   showToast: (message) => {
     if (toastTimer) clearTimeout(toastTimer);

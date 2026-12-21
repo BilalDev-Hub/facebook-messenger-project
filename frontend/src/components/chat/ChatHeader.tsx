@@ -46,12 +46,16 @@ export function ChatHeader({ conversation, currentUserId }: ChatHeaderProps) {
         </button>
 
         {conversation.type === 'GROUP' ? (
-          <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
-            style={{ background: theme.bubbleGradient }}
-          >
-            <Users className="h-5 w-5" />
-          </div>
+          conversation.avatarUrl ? (
+            <Avatar name={title} src={conversation.avatarUrl} size="md" />
+          ) : (
+            <div
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
+              style={{ background: theme.bubbleGradient }}
+            >
+              <Users className="h-5 w-5" />
+            </div>
+          )
         ) : (
           <Avatar
             name={title}

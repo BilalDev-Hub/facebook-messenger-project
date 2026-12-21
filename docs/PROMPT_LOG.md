@@ -53,3 +53,11 @@
 - **Goal:** Reorganize the workspace into clearer top-level folders by renaming `server/` → `backend/` and `client/` → `frontend/` while keeping `docs/` and `shared/`.
 - **Constraints Applied:** Preserve database (`backend/prisma/dev.db`), environment config, and uploads; update all package names, scripts, `.gitignore`, and documentation references; re-run full verification gates before committing.
 - **Outcome:** Completed. Moved `server/` → `backend/` and `client/` → `frontend/`, updated package names/scripts/`.gitignore`/docs, regenerated Prisma Client (`v6.19.3`), and verified `typecheck` (0 errors), `lint` (0 errors), `test` (5/5 files, 17/17 tests), and `build` (all 3 packages green).
+
+## Prompt 9 — Post-MVP Batch 1: Voice Messages, Avatar Uploads, Message Forwarding & Notifications
+- **Goal:** Add the top 3 post-MVP Messenger features on top of the clean layered architecture:
+  1. **Voice Messages** (in-browser `MediaRecorder`, audio MIME allowlist, `AUDIO` message type, inline waveform player).
+  2. **Profile Picture & Group Avatar Uploads** (camera overlays in Profile modal & Chat Info drawer, admin-only group photo updates, live Socket.IO broadcasts).
+  3. **Message Forwarding + Sound & Desktop Notifications** (`POST /api/messages/:id/forward`, `isForwarded` Prisma column & migration, multi-chat forward modal, Web Audio API chime & browser Notification API respecting per-chat Mute).
+- **Constraints Applied:** Extended `@messenger/shared` first; normalized audio MIME headers with codec suffixes in Multer; preserved strict DI/repository layering; added unit and integration tests.
+- **Outcome:** Completed. Applied migration `20261221153427_add_message_forwarding`, rebuilt `@messenger/shared`, and verified `typecheck` (shared, backend + tests, frontend — 0 errors), `lint` (0 errors), `vitest run` (**5/5 files, 20/20 tests passed**), and `build` (all 3 packages green; frontend bundle `389.62 kB`).

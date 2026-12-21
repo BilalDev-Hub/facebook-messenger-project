@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   Archive,
   Ban,
   Bell,
   BellOff,
+  Camera,
   ChevronDown,
   ChevronRight,
   FileText,
@@ -26,7 +27,7 @@ import {
   type MessageDTO,
   type PublicUserDTO,
 } from '@messenger/shared';
-import { conversationApi, userApi } from '../../api/endpoints';
+import { conversationApi, uploadApi, userApi } from '../../api/endpoints';
 import { useChatStore } from '../../store/chatStore';
 import { useUiStore } from '../../store/uiStore';
 import {
@@ -47,6 +48,9 @@ interface ChatInfoDrawerProps {
 export function ChatInfoDrawer({ conversation, currentUserId }: ChatInfoDrawerProps) {
   const { upsertConversation, removeConversation } = useChatStore();
   const { setShowInfoDrawer, setActiveModal, setLightboxUrl, showToast } = useUiStore();
+
+  const groupAvatarInputRef = useRef<HTMLInputElement>(null);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   const [openCustomize, setOpenCustomize] = useState(true);
   const [openMembers, setOpenMembers] = useState(conversation.type === 'GROUP');
@@ -128,6 +132,24 @@ export function ChatInfoDrawer({ conversation, currentUserId }: ChatInfoDrawerPr
     }
   };
 
+  const handleGroupAvatarChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setIsUploadingAvatar(true);
+    try {
+      const { file: uploaded } = await uploadApi.uploadFile(file);
+      const res = await conversationApi.update(conversation.id, { avatarUrl: uploaded.url });
+      upsertConversation(res.conversation);
+      showToast('Group photo updated.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to update group photo.');
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
   const handleAddMember = async (userId: string) => {
     try {
       const res = await conversationApi.addMembers(conversation.id, [userId]);
@@ -193,11 +215,37 @@ export function ChatInfoDrawer({ conversation, currentUserId }: ChatInfoDrawerPr
         {/* Profile Header */}
         <div className="flex flex-col items-center text-center">
           {conversation.type === 'GROUP' ? (
-            <div
-              className="flex h-20 w-20 items-center justify-center rounded-full text-white shadow-sm"
-              style={{ background: theme.bubbleGradient }}
-            >
-              <Users className="h-9 w-9" />
+            <div className="relative">
+              {conversation.avatarUrl ? (
+                <Avatar name={title} src={conversation.avatarUrl} size="xl" />
+              ) : (
+                <div
+                  className="flex h-20 w-20 items-center justify-center rounded-full text-white shadow-sm"
+                  style={{ background: theme.bubbleGradient }}
+                >
+                  <Users className="h-9 w-9" />
+                </div>
+              )}
+              {isAdmin && (
+                <>
+                  <input
+                    ref={groupAvatarInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/gif,image/webp"
+                    className="hidden"
+                    onChange={(e) => void handleGroupAvatarChange(e)}
+                  />
+                  <button
+                    type="button"
+                    disabled={isUploadingAvatar}
+                    onClick={() => groupAvatarInputRef.current?.click()}
+                    className="absolute right-0 bottom-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-blue-600 text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60 dark:border-[#242526]"
+                    title="Change group photo"
+                  >
+                    <Camera className="h-3.5 w-3.5" />
+                  </button>
+                </>
+              )}
             </div>
           ) : (
             <Avatar
@@ -304,6 +352,15 @@ export function ChatInfoDrawer({ conversation, currentUserId }: ChatInfoDrawerPr
                         Change chat name
                       </button>
                     )}
+                    <button
+                      type="button"
+                      disabled={isUploadingAvatar}
+                      onClick={() => groupAvatarInputRef.current?.click()}
+                      className="mt-0.5 flex w-full items-center gap-2.5 rounded-lg px-1 py-1.5 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:text-slate-200 dark:hover:bg-[#3a3b3c]"
+                    >
+                      <Camera className="h-4 w-4 text-slate-500" />
+                      {isUploadingAvatar ? 'Uploading photo...' : 'Change group photo'}
+                    </button>
                   </div>
                 )}
 

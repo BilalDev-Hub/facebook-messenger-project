@@ -19,6 +19,7 @@ export interface SendMessageInput {
   type?: MessageType;
   content?: string | null;
   replyToId?: string | null;
+  isForwarded?: boolean;
   attachments?: UploadedFileDTO[];
 }
 
@@ -78,8 +79,9 @@ export class MessageService {
       messageType = 'TEXT';
     }
     if (attachments.length > 0 && !input.type) {
+      const hasAudio = attachments.some((a) => a.mimeType.startsWith('audio/'));
       const hasImage = attachments.some((a) => a.mimeType.startsWith('image/'));
-      messageType = hasImage ? 'IMAGE' : 'FILE';
+      messageType = hasAudio ? 'AUDIO' : hasImage ? 'IMAGE' : 'FILE';
     }
 
     if (input.replyToId) {
@@ -95,6 +97,7 @@ export class MessageService {
       type: messageType,
       content: trimmedContent,
       replyToId: input.replyToId ?? null,
+      isForwarded: input.isForwarded ?? false,
       attachments,
     });
 
@@ -198,6 +201,47 @@ export class MessageService {
       reactions,
     });
     return { conversationId: meta.conversationId, reaction, reactions };
+  }
+
+  async forwardMessage(
+    userId: string,
+    messageId: string,
+    targetConversationIds: string[],
+  ): Promise<MessageDTO[]> {
+    const source = await this.messageRepo.findById(messageId, userId);
+    if (!source) {
+      throw AppError.notFound('Message not found.');
+    }
+
+    const isSourceMember = await this.conversationRepo.isParticipant(source.conversationId, userId);
+    if (!isSourceMember) {
+      throw AppError.forbidden('You are not a member of the source conversation.');
+    }
+
+    if (source.deletedForAll || source.type === 'SYSTEM') {
+      throw AppError.badRequest('This message cannot be forwarded.');
+    }
+
+    const uniqueTargets = Array.from(new Set(targetConversationIds));
+    const forwarded: MessageDTO[] = [];
+
+    for (const targetConversationId of uniqueTargets) {
+      const created = await this.sendMessage(userId, {
+        conversationId: targetConversationId,
+        type: source.type,
+        content: source.content,
+        attachments: source.attachments.map(({ url, fileName, mimeType, sizeBytes }) => ({
+          url,
+          fileName,
+          mimeType,
+          sizeBytes,
+        })),
+        isForwarded: true,
+      });
+      forwarded.push(created);
+    }
+
+    return forwarded;
   }
 
   async markDelivered(userId: string, conversationId: string, messageIds: string[]): Promise<void> {

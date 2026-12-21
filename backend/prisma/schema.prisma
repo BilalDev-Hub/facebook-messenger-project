@@ -86,11 +86,12 @@ model Message {
   id                String    @id @default(cuid())
   conversationId    String
   senderId          String
-  type              String    @default("TEXT") // "TEXT" | "IMAGE" | "FILE" | "SYSTEM"
+  type              String    @default("TEXT") // "TEXT" | "IMAGE" | "FILE" | "AUDIO" | "SYSTEM"
   content           String?
   replyToId         String?
   isEdited          Boolean   @default(false)
   editedAt          DateTime?
+  isForwarded       Boolean   @default(false)
   deletedForAll     Boolean   @default(false)
   deletedForUserIds String    @default("[]")
   createdAt         DateTime  @default(now())

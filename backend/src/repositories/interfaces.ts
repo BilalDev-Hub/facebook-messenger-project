@@ -113,6 +113,7 @@ export interface CreateMessageData {
   type: MessageType;
   content: string | null;
   replyToId?: string | null;
+  isForwarded?: boolean;
   attachments?: UploadedFileDTO[];
 }
 

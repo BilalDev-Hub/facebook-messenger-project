@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ConversationDTO, MessageDTO, ReactionDTO } from '@messenger/shared';
+import type { ConversationDTO, MessageDTO, ReactionDTO, UploadedFileDTO } from '@messenger/shared';
 import type {
   IBlockRepository,
   IConversationRepository,
@@ -113,8 +113,17 @@ describe('MessageService (Unit with Mocked Repositories)', () => {
           replyTo: null,
           isEdited: false,
           editedAt: null,
+          isForwarded: data.isForwarded ?? false,
           deletedForAll: false,
-          attachments: [],
+          attachments: (data.attachments ?? []).map((att: UploadedFileDTO, idx: number) => ({
+            id: `att-${idSeq}-${idx}`,
+            messageId: id,
+            url: att.url,
+            fileName: att.fileName,
+            mimeType: att.mimeType,
+            sizeBytes: att.sizeBytes,
+            createdAt: now,
+          })),
           reactions: [],
           receipts: [],
           createdAt: now,
@@ -265,5 +274,41 @@ describe('MessageService (Unit with Mocked Repositories)', () => {
 
     const second = await messageService.toggleReaction('u2', msg.id, '❤️');
     expect(second.reactions).toHaveLength(0);
+  });
+
+  it('auto-detects AUDIO message type for voice note attachments', async () => {
+    const msg = await messageService.sendMessage('u1', {
+      conversationId: 'conv-1',
+      attachments: [
+        {
+          url: '/uploads/voice.webm',
+          fileName: 'voice-note.webm',
+          mimeType: 'audio/webm;codecs=opus',
+          sizeBytes: 2048,
+        },
+      ],
+    });
+
+    expect(msg.type).toBe('AUDIO');
+    expect(msg.attachments).toHaveLength(1);
+    expect(msg.isForwarded).toBe(false);
+  });
+
+  it('forwards a message with isForwarded=true and rejects unsent messages', async () => {
+    const msg = await messageService.sendMessage('u1', {
+      conversationId: 'conv-1',
+      content: 'Important update',
+    });
+
+    const forwarded = await messageService.forwardMessage('u2', msg.id, ['conv-1', 'conv-1']);
+    expect(forwarded).toHaveLength(1);
+    expect(forwarded[0].content).toBe('Important update');
+    expect(forwarded[0].isForwarded).toBe(true);
+    expect(forwarded[0].senderId).toBe('u2');
+
+    await messageService.deleteMessage('u1', msg.id, 'everyone');
+    await expect(
+      messageService.forwardMessage('u2', msg.id, ['conv-1']),
+    ).rejects.toMatchObject({ statusCode: 400 });
   });
 });

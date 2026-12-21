@@ -123,6 +123,7 @@ export function mapMessage(msg: MessageWithRelations): MessageDTO {
     replyTo,
     isEdited: msg.isEdited,
     editedAt: msg.editedAt ? msg.editedAt.toISOString() : null,
+    isForwarded: msg.isForwarded,
     deletedForAll: msg.deletedForAll,
     attachments: msg.deletedForAll ? [] : msg.attachments.map(mapAttachment),
     reactions: msg.deletedForAll ? [] : msg.reactions.map(mapReaction),

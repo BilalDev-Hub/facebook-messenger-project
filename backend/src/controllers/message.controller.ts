@@ -66,4 +66,14 @@ export class MessageController {
     const messageIds = await this.messageService.markConversationSeen(req.userId, req.params.id);
     res.status(200).json({ messageIds });
   };
+
+  forward = async (req: Request, res: Response): Promise<void> => {
+    if (!req.userId) throw AppError.unauthorized();
+    const messages = await this.messageService.forwardMessage(
+      req.userId,
+      req.params.id,
+      req.body.targetConversationIds,
+    );
+    res.status(201).json({ messages });
+  };
 }

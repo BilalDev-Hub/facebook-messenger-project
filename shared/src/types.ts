@@ -1,6 +1,6 @@
 export type ConversationType = 'DIRECT' | 'GROUP';
 export type ParticipantRole = 'ADMIN' | 'MEMBER';
-export type MessageType = 'TEXT' | 'IMAGE' | 'FILE' | 'SYSTEM';
+export type MessageType = 'TEXT' | 'IMAGE' | 'FILE' | 'AUDIO' | 'SYSTEM';
 export type ReceiptStatus = 'DELIVERED' | 'SEEN';
 export type ChatThemeId = 'classic' | 'berry' | 'sunset' | 'forest' | 'ocean' | 'lavender';
 export type DeleteMessageScope = 'me' | 'everyone';
@@ -73,6 +73,7 @@ export interface MessageDTO {
   replyTo: ReplySnippetDTO | null;
   isEdited: boolean;
   editedAt: string | null;
+  isForwarded: boolean;
   deletedForAll: boolean;
   attachments: AttachmentDTO[];
   reactions: ReactionDTO[];

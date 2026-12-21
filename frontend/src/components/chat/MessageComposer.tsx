@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
-import { Paperclip, SendHorizontal, Smile, X } from 'lucide-react';
+import { Mic, Paperclip, SendHorizontal, Smile, Trash2, X } from 'lucide-react';
 import { getChatTheme, type ConversationDTO } from '@messenger/shared';
 import { uploadApi } from '../../api/endpoints';
 import { useChatStore } from '../../store/chatStore';
@@ -10,16 +10,39 @@ interface MessageComposerProps {
   conversation: ConversationDTO;
 }
 
+function formatRecTime(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+function pickSupportedAudioMime(): string {
+  if (typeof MediaRecorder === 'undefined') return 'audio/webm';
+  const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+  for (const mime of candidates) {
+    if (MediaRecorder.isTypeSupported(mime)) return mime;
+  }
+  return 'audio/webm';
+}
+
 export function MessageComposer({ conversation }: MessageComposerProps) {
   const [text, setText] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTypingRef = useRef(false);
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const sendOnStopRef = useRef(false);
 
   const {
     replyToMessage,
@@ -35,6 +58,19 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
   const theme = getChatTheme(conversation.themeId);
   const isBlocked = conversation.isBlockedByMe || conversation.isBlockingMe;
 
+  const cleanupRecordingResources = () => {
+    if (recordTimerRef.current) {
+      clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+    mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
+    mediaStreamRef.current = null;
+    mediaRecorderRef.current = null;
+    audioChunksRef.current = [];
+    setIsRecording(false);
+    setRecordingSeconds(0);
+  };
+
   useEffect(() => {
     if (editingMessage?.content) {
       setText(editingMessage.content);
@@ -46,6 +82,11 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
     return () => {
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       if (isTypingRef.current) emitTyping(conversation.id, false);
+      sendOnStopRef.current = false;
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        mediaRecorderRef.current.stop();
+      }
+      cleanupRecordingResources();
     };
   }, [conversation.id, emitTyping]);
 
@@ -122,6 +163,84 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
     }
   };
 
+  const startRecording = async () => {
+    if (isBlocked || isRecording || isUploading) return;
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      showToast('Voice recording is not supported in this browser.');
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = pickSupportedAudioMime();
+      const recorder = new MediaRecorder(stream, { mimeType });
+      mediaStreamRef.current = stream;
+      mediaRecorderRef.current = recorder;
+      audioChunksRef.current = [];
+      sendOnStopRef.current = false;
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = async () => {
+        const shouldSend = sendOnStopRef.current;
+        const baseMime = mimeType.split(';')[0] ?? 'audio/webm';
+        const ext = baseMime.includes('mp4') ? 'm4a' : baseMime.includes('ogg') ? 'ogg' : 'webm';
+        const blob = new Blob(audioChunksRef.current, { type: baseMime });
+        cleanupRecordingResources();
+
+        if (!shouldSend || blob.size === 0) return;
+
+        setIsUploading(true);
+        try {
+          const voiceFile = new File([blob], `voice-note-${Date.now()}.${ext}`, {
+            type: baseMime,
+          });
+          const { file: uploaded } = await uploadApi.uploadFile(voiceFile);
+          await sendMessage({
+            conversationId: conversation.id,
+            type: 'AUDIO',
+            attachments: [uploaded],
+          });
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : 'Failed to send voice message.');
+        } finally {
+          setIsUploading(false);
+        }
+      };
+
+      recorder.start();
+      setIsRecording(true);
+      setRecordingSeconds(0);
+      setShowEmojiPicker(false);
+      recordTimerRef.current = setInterval(() => {
+        setRecordingSeconds((prev) => prev + 1);
+      }, 1000);
+    } catch {
+      cleanupRecordingResources();
+      showToast('Microphone permission denied.');
+    }
+  };
+
+  const cancelRecording = () => {
+    sendOnStopRef.current = false;
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    } else {
+      cleanupRecordingResources();
+    }
+  };
+
+  const finishAndSendRecording = () => {
+    sendOnStopRef.current = true;
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
+  };
+
   if (isBlocked) {
     return (
       <div className="border-t border-slate-200 bg-slate-50 px-4 py-3.5 text-center text-sm text-slate-500 dark:border-[#3e4042] dark:bg-[#242526] dark:text-slate-400">
@@ -139,10 +258,14 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
         <div className="mb-2 flex items-center justify-between rounded-xl bg-slate-100 px-3 py-1.5 text-xs dark:bg-[#3a3b3c]">
           <div className="min-w-0">
             <span className="font-semibold text-slate-800 dark:text-white">
-              {editingMessage ? 'Editing message' : `Replying to ${replyToMessage?.sender.displayName}`}
+              {editingMessage
+                ? 'Editing message'
+                : `Replying to ${replyToMessage?.sender.displayName}`}
             </span>
             <p className="truncate text-slate-500 dark:text-slate-400">
-              {editingMessage?.content ?? replyToMessage?.content ?? 'Attachment'}
+              {editingMessage?.content ??
+                replyToMessage?.content ??
+                (replyToMessage?.type === 'AUDIO' ? 'Voice message' : 'Attachment')}
             </p>
           </div>
           <button
@@ -175,68 +298,112 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
         </div>
       )}
 
-      <div className="flex items-end gap-2">
-        <input
-          ref={fileInputRef}
-          type="file"
-          className="hidden"
-          onChange={(e) => void handleFileChange(e)}
-        />
-        <button
-          type="button"
-          disabled={isUploading}
-          onClick={() => fileInputRef.current?.click()}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-[#3a3b3c]"
-          style={{ color: theme.accent }}
-          title="Attach an image or file (max 10 MB)"
-        >
-          <Paperclip className="h-5 w-5" />
-        </button>
+      {isRecording ? (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={cancelRecording}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-400"
+            title="Cancel recording"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
 
-        <div className="relative flex flex-1 items-center rounded-3xl bg-[#f0f2f5] px-4 py-1.5 dark:bg-[#3a3b3c]">
-          <textarea
-            ref={textareaRef}
-            rows={1}
-            value={text}
-            onChange={(e) => handleTextChange(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={isUploading ? 'Uploading file...' : 'Aa'}
-            className="max-h-28 w-full resize-none bg-transparent py-1 pr-8 text-[14.5px] text-slate-900 placeholder-slate-500 outline-none dark:text-white dark:placeholder-slate-400"
+          <div className="flex flex-1 items-center gap-2.5 rounded-full bg-rose-50 px-4 py-2 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-rose-500" />
+            <span className="font-medium">Recording voice message...</span>
+            <span className="ml-auto font-mono text-xs font-semibold tabular-nums">
+              {formatRecTime(recordingSeconds)}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={finishAndSendRecording}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white transition hover:brightness-110"
+            style={{ background: theme.bubbleGradient }}
+            title="Send voice message"
+          >
+            <SendHorizontal className="h-4 w-4" />
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-end gap-1.5">
+          <input
+            ref={fileInputRef}
+            type="file"
+            className="hidden"
+            onChange={(e) => void handleFileChange(e)}
           />
           <button
             type="button"
-            onClick={() => setShowEmojiPicker((v) => !v)}
-            className="absolute right-2.5 flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-slate-200/70 dark:hover:bg-[#4e4f50]"
-            style={{ color: theme.accent }}
-            title="Choose an emoji"
-          >
-            <Smile className="h-5 w-5" />
-          </button>
-        </div>
-
-        {text.trim() ? (
-          <button
-            type="button"
-            disabled={isSending}
-            onClick={() => void handleSend()}
+            disabled={isUploading}
+            onClick={() => fileInputRef.current?.click()}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-[#3a3b3c]"
             style={{ color: theme.accent }}
-            title="Send"
+            title="Attach an image or file (max 10 MB)"
           >
-            <SendHorizontal className="h-5 w-5" />
+            <Paperclip className="h-5 w-5" />
           </button>
-        ) : (
-          <button
-            type="button"
-            disabled={isSending}
-            onClick={() => void handleSend(conversation.quickEmoji)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xl transition hover:scale-110 hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-[#3a3b3c]"
-            title={`Send ${conversation.quickEmoji}`}
-          >
-            {conversation.quickEmoji}
-          </button>
-        )}
-      </div>
+
+          {!editingMessage && (
+            <button
+              type="button"
+              disabled={isUploading}
+              onClick={() => void startRecording()}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-[#3a3b3c]"
+              style={{ color: theme.accent }}
+              title="Record a voice message"
+            >
+              <Mic className="h-5 w-5" />
+            </button>
+          )}
+
+          <div className="relative flex flex-1 items-center rounded-3xl bg-[#f0f2f5] px-4 py-1.5 dark:bg-[#3a3b3c]">
+            <textarea
+              ref={textareaRef}
+              rows={1}
+              value={text}
+              onChange={(e) => handleTextChange(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={isUploading ? 'Uploading...' : 'Aa'}
+              className="max-h-28 w-full resize-none bg-transparent py-1 pr-8 text-[14.5px] text-slate-900 placeholder-slate-500 outline-none dark:text-white dark:placeholder-slate-400"
+            />
+            <button
+              type="button"
+              onClick={() => setShowEmojiPicker((v) => !v)}
+              className="absolute right-2.5 flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-slate-200/70 dark:hover:bg-[#4e4f50]"
+              style={{ color: theme.accent }}
+              title="Choose an emoji"
+            >
+              <Smile className="h-5 w-5" />
+            </button>
+          </div>
+
+          {text.trim() ? (
+            <button
+              type="button"
+              disabled={isSending}
+              onClick={() => void handleSend()}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-[#3a3b3c]"
+              style={{ color: theme.accent }}
+              title="Send"
+            >
+              <SendHorizontal className="h-5 w-5" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isSending}
+              onClick={() => void handleSend(conversation.quickEmoji)}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xl transition hover:scale-110 hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-[#3a3b3c]"
+              title={`Send ${conversation.quickEmoji}`}
+            >
+              {conversation.quickEmoji}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

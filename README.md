@@ -24,6 +24,9 @@ A full-stack **Facebook Messenger** web clone built with strict **Software Const
 4. **Media & File Sharing** — Upload images (`JPEG/PNG/GIF/WebP`) & files (`PDF/TXT/ZIP/DOC/DOCX`) up to **10 MB**, inline image previews with clickable lightbox, downloadable file cards, Shared Media gallery in the Info Drawer.
 5. **Presence, Typing & Read Receipts** — Live online/offline presence (multi-tab aware), live typing indicators, Sent (`✓`), Delivered (`✓✓`), and Seen mini recipient avatars.
 6. **Search & Customization** — Search people to start chats, filter conversations, search messages inside a conversation, Inbox / Archived tabs, mute/pin/archive, 6 Messenger color themes, custom quick emoji, custom nicknames, and global Light / Dark mode.
+7. **Voice Messages (Audio Notes)** — Record directly from the composer with live timer, upload securely, and play inline with a clickable waveform-style progress bar.
+8. **Profile & Group Avatar Uploads** — Upload custom profile photos and admin-managed group avatars, synced in real time to all connected participants.
+9. **Message Forwarding & Notifications** — Forward text, photos, files, or voice notes to multiple chats with a `Forwarded` badge; Web Audio notification chime & optional browser desktop notifications that respect per-chat Mute.
 
 ---
 

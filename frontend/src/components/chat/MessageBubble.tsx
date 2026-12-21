@@ -4,6 +4,7 @@ import {
   CheckCheck,
   Download,
   FileText,
+  Forward,
   Pencil,
   Reply,
   SmilePlus,
@@ -19,6 +20,7 @@ import { useChatStore } from '../../store/chatStore';
 import { useUiStore } from '../../store/uiStore';
 import { formatFileSize, formatMessageTime, getParticipantDisplayName } from '../../utils/format';
 import { Avatar } from '../common/Avatar';
+import { VoiceMessagePlayer } from './VoiceMessagePlayer';
 
 interface MessageBubbleProps {
   message: MessageDTO;
@@ -46,7 +48,7 @@ export function MessageBubble({
   const [showReactions, setShowReactions] = useState(false);
   const [showDeleteMenu, setShowDeleteMenu] = useState(false);
   const { setReplyToMessage, setEditingMessage, deleteMessage, reactToMessage } = useChatStore();
-  const { setLightboxUrl, showToast } = useUiStore();
+  const { setLightboxUrl, setForwardingMessage, showToast } = useUiStore();
 
   if (message.type === 'SYSTEM') {
     return (
@@ -115,6 +117,14 @@ export function MessageBubble({
         )}
 
         <div className={`relative flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
+          {/* Forwarded indicator */}
+          {message.isForwarded && !message.deletedForAll && (
+            <span className="mb-0.5 inline-flex items-center gap-1 px-1 text-[10.5px] font-medium text-slate-400">
+              <Forward className="h-3 w-3" />
+              Forwarded
+            </span>
+          )}
+
           {/* Reply quote snippet */}
           {message.replyTo && !message.deletedForAll && (
             <div className="mb-1 max-w-xs truncate rounded-xl bg-slate-100 px-3 py-1 text-[11px] text-slate-500 dark:bg-[#2f3033] dark:text-slate-400">
@@ -135,7 +145,24 @@ export function MessageBubble({
               {message.attachments.length > 0 && (
                 <div className={`flex flex-col gap-1.5 ${isOwn ? 'items-end' : 'items-start'}`}>
                   {message.attachments.map((att) =>
-                    att.mimeType.startsWith('image/') ? (
+                    att.mimeType.startsWith('audio/') ? (
+                      <div
+                        key={att.id}
+                        title={formatMessageTime(message.createdAt)}
+                        className={`${radiusClass} px-3 py-2 ${
+                          isOwn
+                            ? 'shadow-xs'
+                            : 'bg-[#f0f2f5] text-slate-900 dark:bg-[#303030] dark:text-[#e4e6eb]'
+                        }`}
+                        style={
+                          isOwn
+                            ? { background: theme.bubbleGradient, color: theme.bubbleText }
+                            : undefined
+                        }
+                      >
+                        <VoiceMessagePlayer src={att.url} isOwn={isOwn} />
+                      </div>
+                    ) : att.mimeType.startsWith('image/') ? (
                       <button
                         key={att.id}
                         type="button"
@@ -249,6 +276,14 @@ export function MessageBubble({
               title="Reply"
             >
               <Reply className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setForwardingMessage(message)}
+              className="flex h-7 w-7 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-[#3a3b3c] dark:hover:text-slate-200"
+              title="Forward"
+            >
+              <Forward className="h-4 w-4" />
             </button>
             {isOwn && message.type === 'TEXT' && (
               <button

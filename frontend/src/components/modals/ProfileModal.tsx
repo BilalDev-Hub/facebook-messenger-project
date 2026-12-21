@@ -1,7 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { LogOut, ShieldBan, X } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Bell, Camera, LogOut, ShieldBan, Volume2, X } from 'lucide-react';
 import type { PublicUserDTO } from '@messenger/shared';
-import { userApi } from '../../api/endpoints';
+import { uploadApi, userApi } from '../../api/endpoints';
 import { useAuthStore } from '../../store/authStore';
 import { useChatStore } from '../../store/chatStore';
 import { useUiStore } from '../../store/uiStore';
@@ -14,13 +14,22 @@ interface ProfileModalProps {
 export function ProfileModal({ onClose }: ProfileModalProps) {
   const { user, updateProfile, logout } = useAuthStore();
   const resetChat = useChatStore((s) => s.reset);
-  const showToast = useUiStore((s) => s.showToast);
+  const {
+    soundEnabled,
+    toggleSound,
+    desktopNotificationsEnabled,
+    setDesktopNotificationsEnabled,
+    showToast,
+  } = useUiStore();
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [displayName, setDisplayName] = useState(user?.displayName ?? '');
   const [bio, setBio] = useState(user?.bio ?? '');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatarUrl ?? null);
   const [showActiveStatus, setShowActiveStatus] = useState(user?.showActiveStatus ?? true);
   const [blockedUsers, setBlockedUsers] = useState<PublicUserDTO[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   useEffect(() => {
     void userApi
@@ -31,6 +40,49 @@ export function ProfileModal({ onClose }: ProfileModalProps) {
 
   if (!user) return null;
 
+  const handleAvatarChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setIsUploadingAvatar(true);
+    try {
+      const { file: uploaded } = await uploadApi.uploadFile(file);
+      setAvatarUrl(uploaded.url);
+      showToast('Avatar uploaded. Click Save Changes to apply.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to upload avatar.');
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
+  const handleToggleDesktopNotifications = async (checked: boolean) => {
+    if (!checked) {
+      setDesktopNotificationsEnabled(false);
+      return;
+    }
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      showToast('Desktop notifications are not supported in this browser.');
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      setDesktopNotificationsEnabled(true);
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      showToast('Notifications are blocked in your browser settings.');
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    if (permission === 'granted') {
+      setDesktopNotificationsEnabled(true);
+      showToast('Desktop notifications enabled.');
+    } else {
+      setDesktopNotificationsEnabled(false);
+    }
+  };
+
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
@@ -38,6 +90,7 @@ export function ProfileModal({ onClose }: ProfileModalProps) {
       await updateProfile({
         displayName: displayName.trim(),
         bio: bio.trim() || null,
+        avatarUrl,
         showActiveStatus,
       });
       showToast('Profile updated.');
@@ -67,7 +120,7 @@ export function ProfileModal({ onClose }: ProfileModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#242526]">
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#242526]">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">Profile & Settings</h2>
           <button
@@ -79,13 +132,52 @@ export function ProfileModal({ onClose }: ProfileModalProps) {
           </button>
         </div>
 
-        <div className="mb-4 flex items-center gap-3">
-          <Avatar name={user.displayName} src={user.avatarUrl} size="lg" isOnline={showActiveStatus} />
-          <div>
-            <p className="font-semibold text-slate-900 dark:text-white">{user.displayName}</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="mb-4 flex items-center gap-3.5">
+          <div className="relative">
+            <Avatar name={displayName || user.displayName} src={avatarUrl} size="lg" isOnline={showActiveStatus} />
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/gif,image/webp"
+              className="hidden"
+              onChange={(e) => void handleAvatarChange(e)}
+            />
+            <button
+              type="button"
+              disabled={isUploadingAvatar}
+              onClick={() => fileInputRef.current?.click()}
+              className="absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-blue-600 text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60 dark:border-[#242526]"
+              title="Upload profile photo"
+            >
+              <Camera className="h-3 w-3" />
+            </button>
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold text-slate-900 dark:text-white">
+              {user.displayName}
+            </p>
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
               @{user.username} · {user.email}
             </p>
+            <div className="mt-1 flex items-center gap-2">
+              <button
+                type="button"
+                disabled={isUploadingAvatar}
+                onClick={() => fileInputRef.current?.click()}
+                className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+              >
+                {isUploadingAvatar ? 'Uploading...' : 'Change photo'}
+              </button>
+              {avatarUrl && (
+                <button
+                  type="button"
+                  onClick={() => setAvatarUrl(null)}
+                  className="text-xs font-medium text-rose-500 hover:underline"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -133,9 +225,47 @@ export function ProfileModal({ onClose }: ProfileModalProps) {
             />
           </label>
 
+          <label className="flex cursor-pointer items-center justify-between rounded-xl bg-slate-50 px-3.5 py-2.5 dark:bg-[#3a3b3c]">
+            <div className="flex items-center gap-2.5">
+              <Volume2 className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+              <div>
+                <p className="text-sm font-medium text-slate-900 dark:text-white">Message Sounds</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Play a chime for unmuted incoming messages
+                </p>
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={soundEnabled}
+              onChange={toggleSound}
+              className="h-4 w-4 accent-blue-600"
+            />
+          </label>
+
+          <label className="flex cursor-pointer items-center justify-between rounded-xl bg-slate-50 px-3.5 py-2.5 dark:bg-[#3a3b3c]">
+            <div className="flex items-center gap-2.5">
+              <Bell className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+              <div>
+                <p className="text-sm font-medium text-slate-900 dark:text-white">
+                  Desktop Notifications
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Show browser alerts when tab is in background
+                </p>
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={desktopNotificationsEnabled}
+              onChange={(e) => void handleToggleDesktopNotifications(e.target.checked)}
+              className="h-4 w-4 accent-blue-600"
+            />
+          </label>
+
           <button
             type="submit"
-            disabled={isSaving}
+            disabled={isSaving || isUploadingAvatar}
             className="w-full rounded-xl bg-[#0084FF] py-2 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:opacity-60"
           >
             {isSaving ? 'Saving...' : 'Save Changes'}

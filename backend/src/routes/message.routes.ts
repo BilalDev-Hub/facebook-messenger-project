@@ -6,6 +6,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import {
   deleteMessageBodySchema,
   editMessageBodySchema,
+  forwardMessageBodySchema,
   messageIdParamSchema,
   reactMessageBodySchema,
 } from '../validators/message.validator.js';
@@ -28,6 +29,11 @@ export function createMessageRoutes(controller: MessageController): Router {
     '/:id/reactions',
     validate({ params: messageIdParamSchema, body: reactMessageBodySchema }),
     asyncHandler(controller.react),
+  );
+  router.post(
+    '/:id/forward',
+    validate({ params: messageIdParamSchema, body: forwardMessageBodySchema }),
+    asyncHandler(controller.forward),
   );
 
   return router;

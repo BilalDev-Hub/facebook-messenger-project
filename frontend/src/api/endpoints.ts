@@ -4,6 +4,7 @@ import type {
   ConversationDTO,
   DeleteMessageScope,
   MessageDTO,
+  MessageType,
   PaginatedMessagesResponse,
   PublicUserDTO,
   ReactionDTO,
@@ -70,7 +71,12 @@ export const conversationApi = {
 
   update: (
     id: string,
-    payload: { name?: string | null; themeId?: ChatThemeId; quickEmoji?: string },
+    payload: {
+      name?: string | null;
+      avatarUrl?: string | null;
+      themeId?: ChatThemeId;
+      quickEmoji?: string;
+    },
   ) =>
     apiRequest<{ conversation: ConversationDTO }>(`/conversations/${id}`, {
       method: 'PATCH',
@@ -120,6 +126,7 @@ export const conversationApi = {
   sendMessage: (
     conversationId: string,
     payload: {
+      type?: MessageType;
       content?: string | null;
       replyToId?: string | null;
       attachments?: UploadedFileDTO[];
@@ -154,6 +161,12 @@ export const messageApi = {
       `/messages/${messageId}/reactions`,
       { method: 'POST', body: { emoji } },
     ),
+
+  forward: (messageId: string, targetConversationIds: string[]) =>
+    apiRequest<{ messages: MessageDTO[] }>(`/messages/${messageId}/forward`, {
+      method: 'POST',
+      body: { targetConversationIds },
+    }),
 };
 
 export const uploadApi = {

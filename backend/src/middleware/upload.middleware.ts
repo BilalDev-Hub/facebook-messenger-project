@@ -15,6 +15,11 @@ export const ALLOWED_MIME_TYPES = new Set([
   'image/png',
   'image/gif',
   'image/webp',
+  'audio/webm',
+  'audio/ogg',
+  'audio/mp4',
+  'audio/mpeg',
+  'audio/wav',
   'application/pdf',
   'text/plain',
   'application/zip',
@@ -29,6 +34,11 @@ const MIME_TO_EXT: Record<string, string> = {
   'image/png': '.png',
   'image/gif': '.gif',
   'image/webp': '.webp',
+  'audio/webm': '.webm',
+  'audio/ogg': '.ogg',
+  'audio/mp4': '.m4a',
+  'audio/mpeg': '.mp3',
+  'audio/wav': '.wav',
   'application/pdf': '.pdf',
   'text/plain': '.txt',
   'application/zip': '.zip',
@@ -36,12 +46,17 @@ const MIME_TO_EXT: Record<string, string> = {
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
 };
 
+function normalizeMimeType(mimeType: string): string {
+  return mimeType.split(';')[0]?.trim().toLowerCase() ?? '';
+}
+
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     cb(null, UPLOADS_DIR);
   },
   filename: (_req, file, cb) => {
-    const ext = MIME_TO_EXT[file.mimetype] ?? path.extname(file.originalname).slice(0, 10);
+    const baseMime = normalizeMimeType(file.mimetype);
+    const ext = MIME_TO_EXT[baseMime] ?? path.extname(file.originalname).slice(0, 10);
     const uniqueName = `${Date.now()}-${crypto.randomBytes(12).toString('hex')}${ext}`;
     cb(null, uniqueName);
   },
@@ -54,7 +69,8 @@ export const uploadSingle = multer({
     files: 1,
   },
   fileFilter: (_req, file, cb) => {
-    if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
+    const baseMime = normalizeMimeType(file.mimetype);
+    if (!ALLOWED_MIME_TYPES.has(baseMime)) {
       cb(AppError.badRequest(`File type "${file.mimetype}" is not allowed.`));
       return;
     }

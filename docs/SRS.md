@@ -57,6 +57,12 @@ This document defines the functional and non-functional requirements for replica
 - **FR-7.2:** Typing indicators broadcast live when a user is composing a message.
 - **FR-7.3:** Messages track delivery (`DELIVERED`) and read (`SEEN`) receipts per recipient; the latest seen message shows mini recipient avatars.
 
+### FR-8: Post-MVP Enhancements (Batch 1)
+- **FR-8.1 (Voice Messages):** Users can record audio notes directly in the chat composer using `MediaRecorder`, upload them securely (`audio/webm`, `audio/ogg`, `audio/mp4`, `audio/mpeg`, `audio/wav` up to 10 MB), and play them inline with a waveform-style progress player.
+- **FR-8.2 (Profile & Group Avatar Uploads):** Users can upload/remove their profile avatar and group admins can upload/change group chat photos; updates broadcast live to connected participants.
+- **FR-8.3 (Message Forwarding):** Users can forward any non-system, non-unsent message (including text, images, files, and voice notes) to one or more conversations, displaying a `Forwarded` indicator.
+- **FR-8.4 (Sound & Desktop Notifications):** Incoming messages in unmuted chats play a Web Audio notification chime (toggleable) and optionally trigger browser desktop notifications (toggleable, permission-aware).
+
 ---
 
 ## 3. Non-Functional Requirements

@@ -160,10 +160,10 @@ export class ConversationService {
       throw AppError.notFound('Conversation not found.');
     }
 
-    if (input.name !== undefined && current.type === 'GROUP') {
+    if ((input.name !== undefined || input.avatarUrl !== undefined) && current.type === 'GROUP') {
       const role = await this.conversationRepo.getParticipantRole(conversationId, userId);
       if (role !== 'ADMIN') {
-        throw AppError.forbidden('Only group admins can rename the group.');
+        throw AppError.forbidden('Only group admins can update group name or photo.');
       }
     }
 
@@ -180,6 +180,18 @@ export class ConversationService {
         conversationId,
         userId,
         `${actor?.displayName ?? 'Someone'} renamed the group to "${input.name?.trim() ?? ''}".`,
+      );
+    } else if (
+      current.type === 'GROUP' &&
+      input.avatarUrl !== undefined &&
+      input.avatarUrl !== current.avatarUrl
+    ) {
+      await this.createSystemMessage(
+        conversationId,
+        userId,
+        input.avatarUrl
+          ? `${actor?.displayName ?? 'Someone'} updated the group photo.`
+          : `${actor?.displayName ?? 'Someone'} removed the group photo.`,
       );
     } else if (input.themeId && input.themeId !== current.themeId) {
       await this.createSystemMessage(
@@ -371,5 +383,17 @@ export class ConversationService {
       await this.notifyMembers(conv, 'conversation:updated');
     }
     void this.emitConversationUpdateToMembers;
+  }
+
+  async notifyUserConversationsUpdated(userId: string): Promise<void> {
+    const ids = await this.conversationRepo.listIdsForUser(userId);
+    await Promise.all(
+      ids.map(async (id) => {
+        const conv = await this.conversationRepo.findByIdForUser(id, userId);
+        if (conv) {
+          await this.notifyMembers(conv, 'conversation:updated');
+        }
+      }),
+    );
   }
 }

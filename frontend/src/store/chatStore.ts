@@ -3,12 +3,14 @@ import type {
   ConversationDTO,
   DeleteMessageScope,
   MessageDTO,
+  MessageType,
   PublicUserDTO,
   UploadedFileDTO,
 } from '@messenger/shared';
 import { conversationApi, messageApi, userApi } from '../api/endpoints';
 import { connectSocket, getSocket, type MessengerSocket } from '../socket/socketClient';
-import { getMyParticipant } from '../utils/format';
+import { getConversationTitle, getMyParticipant } from '../utils/format';
+import { notifyIncomingMessage } from '../utils/notifications';
 
 interface MessagesStateBucket {
   items: MessageDTO[];
@@ -39,6 +41,7 @@ interface ChatState {
   createGroupChat: (name: string, participantIds: string[]) => Promise<ConversationDTO>;
   sendMessage: (payload: {
     conversationId: string;
+    type?: MessageType;
     content?: string | null;
     attachments?: UploadedFileDTO[];
   }) => Promise<void>;
@@ -203,6 +206,40 @@ export const useChatStore = create<ChatState>((set, get) => ({
             socket.emit('receipt:delivered', {
               conversationId: msg.conversationId,
               messageIds: [msg.id],
+            });
+          }
+
+          const latestState = get();
+          const targetConv =
+            latestState.conversations.find((c) => c.id === msg.conversationId) ??
+            latestState.archivedConversations.find((c) => c.id === msg.conversationId);
+          const myParticipant =
+            targetConv && latestState.currentUserId
+              ? getMyParticipant(targetConv, latestState.currentUserId)
+              : undefined;
+
+          if (!myParticipant?.isMuted) {
+            const title =
+              targetConv && latestState.currentUserId
+                ? getConversationTitle(targetConv, latestState.currentUserId)
+                : msg.sender.displayName;
+            const body = msg.content
+              ? targetConv?.type === 'GROUP'
+                ? `${msg.sender.displayName}: ${msg.content}`
+                : msg.content
+              : msg.type === 'AUDIO'
+                ? `${msg.sender.displayName} sent a voice message`
+                : msg.type === 'IMAGE'
+                  ? `${msg.sender.displayName} sent a photo`
+                  : `${msg.sender.displayName} sent a file`;
+
+            notifyIncomingMessage({
+              title,
+              body,
+              isActiveConversation: isActive,
+              onClick: () => {
+                void get().selectConversation(msg.conversationId);
+              },
             });
           }
         }
@@ -470,7 +507,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     return res.conversation;
   },
 
-  sendMessage: async ({ conversationId, content, attachments }) => {
+  sendMessage: async ({ conversationId, type, content, attachments }) => {
     const replyToId = get().replyToMessage?.id ?? null;
     set({ replyToMessage: null });
 
@@ -479,7 +516,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       await new Promise<void>((resolve, reject) => {
         socket.emit(
           'message:send',
-          { conversationId, content: content ?? null, replyToId, attachments },
+          { conversationId, type, content: content ?? null, replyToId, attachments },
           (res) => {
             if (res.ok) resolve();
             else reject(new Error(res.error ?? 'Failed to send message.'));
@@ -488,6 +525,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       });
     } else {
       await conversationApi.sendMessage(conversationId, {
+        type,
         content: content ?? null,
         replyToId,
         attachments,

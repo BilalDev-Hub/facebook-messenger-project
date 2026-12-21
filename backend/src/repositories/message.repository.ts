@@ -109,6 +109,7 @@ export class PrismaMessageRepository implements IMessageRepository {
         type: data.type,
         content: data.content,
         replyToId: data.replyToId ?? null,
+        isForwarded: data.isForwarded ?? false,
         ...(data.attachments && data.attachments.length > 0
           ? {
               attachments: {
