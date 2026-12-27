@@ -1,3 +1,13 @@
+---
+title: Facebook Messenger
+emoji: 💬
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Facebook Messenger MVP — Software Construction & Development Project
 
 A full-stack **Facebook Messenger** web clone built with strict **Software Construction & Development (SCD)** best practices, clean layered architecture, real-time WebSockets, automated testing, and documented AI engineering constraints.

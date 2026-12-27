@@ -16,7 +16,7 @@ function isRequestSecure(req: Request): boolean {
 function setRefreshCookie(res: Response, token: string, secure: boolean): void {
   res.cookie(REFRESH_COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: secure ? 'none' : 'lax',
     secure,
     maxAge: env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000,
     path: '/api/auth',
@@ -26,7 +26,7 @@ function setRefreshCookie(res: Response, token: string, secure: boolean): void {
 function clearRefreshCookie(res: Response, secure: boolean): void {
   res.clearCookie(REFRESH_COOKIE_NAME, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: secure ? 'none' : 'lax',
     secure,
     path: '/api/auth',
   });
