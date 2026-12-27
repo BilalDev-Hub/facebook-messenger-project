@@ -16,13 +16,21 @@ function formatRecTime(seconds: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
-function pickSupportedAudioMime(): string {
-  if (typeof MediaRecorder === 'undefined') return 'audio/webm';
-  const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+function pickSupportedAudioMime(): string | undefined {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+    return undefined;
+  }
+  const candidates = [
+    'audio/webm;codecs=opus',
+    'audio/webm',
+    'audio/mp4',
+    'audio/ogg;codecs=opus',
+    'audio/aac',
+  ];
   for (const mime of candidates) {
     if (MediaRecorder.isTypeSupported(mime)) return mime;
   }
-  return 'audio/webm';
+  return undefined;
 }
 
 export function MessageComposer({ conversation }: MessageComposerProps) {
@@ -34,6 +42,7 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
   const [recordingSeconds, setRecordingSeconds] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const audioFallbackInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTypingRef = useRef(false);
@@ -163,17 +172,42 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
     }
   };
 
+  const handleAudioFallbackChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || isBlocked) return;
+
+    setIsUploading(true);
+    try {
+      const { file: uploaded } = await uploadApi.uploadFile(file);
+      await sendMessage({
+        conversationId: conversation.id,
+        type: 'AUDIO',
+        attachments: [uploaded],
+      });
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to send voice message.');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const startRecording = async () => {
     if (isBlocked || isRecording || isUploading) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      showToast('Voice recording is not supported in this browser.');
+      if (typeof window !== 'undefined' && !window.isSecureContext) {
+        showToast('Using device audio recorder (in-app live mic activates over HTTPS).');
+      } else {
+        showToast('Using device audio recorder.');
+      }
+      audioFallbackInputRef.current?.click();
       return;
     }
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mimeType = pickSupportedAudioMime();
-      const recorder = new MediaRecorder(stream, { mimeType });
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
       mediaStreamRef.current = stream;
       mediaRecorderRef.current = recorder;
       audioChunksRef.current = [];
@@ -187,8 +221,15 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
 
       recorder.onstop = async () => {
         const shouldSend = sendOnStopRef.current;
-        const baseMime = mimeType.split(';')[0] ?? 'audio/webm';
-        const ext = baseMime.includes('mp4') ? 'm4a' : baseMime.includes('ogg') ? 'ogg' : 'webm';
+        const resolvedMime = mimeType || recorder.mimeType || 'audio/webm';
+        const baseMime = resolvedMime.split(';')[0] ?? 'audio/webm';
+        const ext = baseMime.includes('mp4') || baseMime.includes('m4a')
+          ? 'm4a'
+          : baseMime.includes('aac')
+            ? 'aac'
+            : baseMime.includes('ogg')
+              ? 'ogg'
+              : 'webm';
         const blob = new Blob(audioChunksRef.current, { type: baseMime });
         cleanupRecordingResources();
 
@@ -334,6 +375,15 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
             type="file"
             className="hidden"
             onChange={(e) => void handleFileChange(e)}
+          />
+          <input
+            ref={audioFallbackInputRef}
+            type="file"
+            accept="audio/*"
+            capture
+            aria-label="Upload voice recording"
+            className="hidden"
+            onChange={(e) => void handleAudioFallbackChange(e)}
           />
           <button
             type="button"

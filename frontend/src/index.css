@@ -19,6 +19,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --surface-canvas: #141518;
   --surface-panel: #1b1c1f;
   --surface-elevated: #222428;
@@ -58,6 +59,16 @@
 
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #141518 inset;
+  -webkit-text-fill-color: #eceef2;
+  caret-color: #eceef2;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 .tabular-nums {

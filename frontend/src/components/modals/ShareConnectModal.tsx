@@ -166,7 +166,7 @@ export function ShareConnectModal({ onClose }: ShareConnectModalProps) {
                 value={usernameInput}
                 onChange={(e) => setUsernameInput(e.target.value)}
                 placeholder="sara_ahmed"
-                className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] py-2 pr-3 pl-9 text-sm text-[#111318] outline-none transition focus:border-[#0084FF] focus:bg-white dark:border-white/10 dark:bg-[#141518] dark:text-white"
+                className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] py-2 pr-3 pl-9 text-sm text-[#111318] outline-none transition focus:border-[#0084FF] focus:bg-white dark:border-white/10 dark:bg-[#141518] dark:text-white dark:focus:border-[#0084FF] dark:focus:bg-[#181a1f]"
               />
             </div>
             <button

@@ -187,7 +187,7 @@ export function AuthView() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="ali@messenger.demo"
-                  className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white dark:focus:border-[#0084FF]"
+                  className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white dark:focus:border-[#0084FF] dark:focus:bg-[#181a1f]"
                 />
               </div>
             ) : (
@@ -202,7 +202,7 @@ export function AuthView() {
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Ayesha Tariq"
-                    className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white"
+                    className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white dark:focus:border-[#0084FF] dark:focus:bg-[#181a1f]"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -216,7 +216,7 @@ export function AuthView() {
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="ayesha_t"
-                      className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white"
+                      className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white dark:focus:border-[#0084FF] dark:focus:bg-[#181a1f]"
                     />
                   </div>
                   <div>
@@ -229,7 +229,7 @@ export function AuthView() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="ayesha@demo.com"
-                      className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white"
+                      className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white dark:focus:border-[#0084FF] dark:focus:bg-[#181a1f]"
                     />
                   </div>
                 </div>
@@ -248,7 +248,7 @@ export function AuthView() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'register' ? 'At least 8 characters' : 'Enter password'}
-                  className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 pr-10 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white"
+                  className="w-full rounded-xl border border-black/10 bg-[#f8f9fb] px-3.5 py-2.5 pr-10 text-sm text-[#111318] placeholder-[#8c93a0] outline-none transition focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/10 dark:bg-[#141518] dark:text-white dark:focus:border-[#0084FF] dark:focus:bg-[#181a1f]"
                 />
                 <button
                   type="button"

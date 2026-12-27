@@ -149,7 +149,7 @@ export function ChatSidebar() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search chats or people"
-                className="w-full rounded-xl border border-black/6 bg-[#f2f4f7] py-2 pr-8 pl-9 text-[13.5px] text-[#111318] placeholder-[#767d8a] outline-none transition focus:border-[#0084FF]/50 focus:bg-white focus:ring-2 focus:ring-[#0084FF]/12 dark:border-white/6 dark:bg-[#141518] dark:text-white dark:placeholder-[#7b818e] dark:focus:border-[#0084FF]/60"
+                className="w-full rounded-xl border border-black/6 bg-[#f2f4f7] py-2 pr-8 pl-9 text-[13.5px] text-[#111318] placeholder-[#767d8a] outline-none transition focus:border-[#0084FF]/50 focus:bg-white focus:ring-2 focus:ring-[#0084FF]/12 dark:border-white/6 dark:bg-[#141518] dark:text-white dark:placeholder-[#7b818e] dark:focus:border-[#0084FF]/60 dark:focus:bg-[#181a1f]"
               />
               {searchQuery && (
                 <button
