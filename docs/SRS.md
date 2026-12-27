@@ -1,8 +1,9 @@
 # Software Requirements Specification (SRS)
 ## Facebook Messenger MVP — Software Construction & Development
 
-**Version:** 1.0  
-**Scope:** Core MVP (Web Application)
+**Version:** 2.0 (Final Production Release)  
+**Scope:** Full-Stack Web Application (Live on Railway + Neon PostgreSQL)  
+**Live URL:** [https://facebook-messenger-app-production-37cd96c8.up.railway.app/](https://facebook-messenger-app-production-37cd96c8.up.railway.app/)
 
 ---
 
@@ -69,14 +70,23 @@ This document defines the functional and non-functional requirements for replica
 - **FR-9.3 (Resilient Reconnection & Resync):** Socket.IO uses continuous backoff reconnection and resyncs conversations, active users, and active messages upon reconnect or browser `online` events, surfaced via a slim status banner.
 - **FR-9.4 (Responsive Mobile & Desktop Navigation):** Desktop uses a slim left navigation rail (`Chats`, `People`, `Archived`, `Invite`, theme toggle, profile) + sidebar + chat pane + docked info drawer; mobile uses `100dvh` full-height layout with a bottom tab bar, safe-area insets, tap-to-reveal message actions, smart scroll-to-bottom button, and a slide-over info drawer.
 
+### FR-10: Cloud Persistence, Mobile Audio Fallback, API Documentation & Production Deployment
+- **FR-10.1 (Database-Backed Media Persistence):** All uploaded images, documents, profile/group avatars, and voice notes are stored as binary records in the `StoredFile` database table (`IFileRepository` / `PrismaFileRepository`) using `multer.memoryStorage()`, ensuring zero data loss across ephemeral container restarts.
+- **FR-10.2 (HTTP Range Streaming):** Media endpoints serve `206 Partial Content` byte-range responses (`Accept-Ranges: bytes`) so mobile browsers (Safari/Chrome) can play and seek voice notes smoothly.
+- **FR-10.3 (Cross-Protocol Mobile Voice Notes):** HTTPS origins use live in-app `MediaRecorder`; insecure HTTP LAN origins automatically provide a native `<input type="file" accept="audio/*" capture>` fallback. Server MIME validation accepts mobile formats (`aac`, `x-m4a`, `3gpp`, `amr`, `webm`, `ogg`, `mp4`, `mpeg`, `wav`).
+- **FR-10.4 (OpenAPI / Swagger Documentation):** All REST endpoints are documented via an OpenAPI 3.0.3 schema served interactively at `/api/docs` (Swagger UI) and as raw JSON at `/api/docs.json`.
+- **FR-10.5 (Docker Production Deployment):** Packaged via a multi-stage `Dockerfile` running on **Railway** (automatic HTTPS/TLS + WebSockets) connected to **Neon PostgreSQL** (`backend/prisma/schema.postgres.prisma`), with idempotent startup seeding (`seed.ts` skips seeding if users already exist).
+
 ---
 
 ## 3. Non-Functional Requirements
 
 | Category | Requirement |
 |---|---|
-| **Security** | JWT authentication on both HTTP API and Socket.IO handshake; `bcryptjs` hashing; Helmet security headers; CORS allowlist; rate limiting on auth & upload endpoints; strict MIME/size validation; parameterized queries via Prisma ORM. |
-| **Maintainability** | Strict TypeScript (`strict: true`, zero `any`); Clean Layered Architecture (`routes → controllers → services → repositories`); shared DTOs & socket event contracts in `shared/`. |
-| **Testability** | Constructor Dependency Injection on all services with repository interfaces, enabling fast unit tests with mocks alongside Supertest integration tests and Socket.IO end-to-end tests against an isolated SQLite test database. |
-| **Performance** | Paginated message fetching; indexed foreign keys & composite unique constraints; Vite production bundling; minimal socket payloads broadcast only to scoped rooms. |
-| **Usability** | Authentic 3-pane Facebook Messenger layout (Chats sidebar, active chat thread, info drawer), responsive collapse on narrow viewports, accessible contrast in Light & Dark modes. |
+| **Security** | JWT authentication on both HTTP API and Socket.IO handshake; `bcryptjs` hashing; environment-aware HTTP-only refresh cookies (`Lax` local, `None; Secure` behind HTTPS proxies); `trust proxy`; Helmet security headers; CORS policy; rate limiting on auth & upload endpoints; strict MIME/size validation; DB-backed `StoredFile` uploads (prevents path traversal); parameterized queries via Prisma ORM. |
+| **Persistence & Reliability** | Neon PostgreSQL in production (SQLite locally) stores users, conversations, messages, reactions, receipts, blocks, and binary media (`StoredFile`) persistently across server restarts and redeploys. |
+| **Transport** | Automatic HTTPS/TLS termination on Railway unlocks secure cookies, WebSockets (`wss://`), desktop notifications, and mobile `MediaRecorder` microphone access across networks. |
+| **Maintainability** | Strict TypeScript (`strict: true`, zero `any`); Clean Layered Architecture (`routes → controllers → services → repositories`); shared DTOs & socket event contracts in `shared/`; Swagger OpenAPI 3.0.3 contract docs. |
+| **Testability** | Constructor Dependency Injection on all services with repository interfaces; backend unit, API integration, Swagger, and Socket.IO tests (`6` files / `23` tests) plus frontend Vitest + React Testing Library component tests (`5` files / `8` tests). |
+| **Performance** | Paginated message fetching; indexed foreign keys & composite unique constraints; HTTP `206` Range streaming for audio; Vite production bundling; scoped Socket.IO room broadcasts. |
+| **Usability & Accessibility** | Responsive 3-pane Facebook Messenger layout (desktop left rail + mobile bottom tab bar, `100dvh` safe-area layout, slide-over drawer), contrast-verified Light & Dark modes (including focused inputs and autofill). |

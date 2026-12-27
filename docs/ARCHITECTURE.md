@@ -1,5 +1,7 @@
 # System Architecture
-## Facebook Messenger MVP
+## Facebook Messenger — Production Release
+
+**Live Production URL:** [`https://facebook-messenger-app-production-37cd96c8.up.railway.app/`](https://facebook-messenger-app-production-37cd96c8.up.railway.app/)
 
 ---
 
@@ -7,37 +9,39 @@
 
 ```mermaid
 flowchart LR
-  subgraph Client["React 19 + TypeScript Client"]
-    UI["Messenger UI Components"]
+  subgraph Client["React 19 + TypeScript Client (Desktop & Mobile)"]
+    UI["Messenger UI Components (Responsive Shell)"]
     Store["Zustand Stores (Auth / Chat / UI)"]
     API["REST API Client"]
-    SockClient["Socket.IO Client"]
+    SockClient["Socket.IO Client (Auto-Reconnect & Resync)"]
   end
 
-  subgraph Server["Node.js + Express + Socket.IO Server"]
-    Routes["Express Routes & Middleware"]
+  subgraph Hosting["Railway Docker Container (Unified Single-Port HTTPS :7860)"]
+    Routes["Express Routes, Helmet, CORS & Static SPA"]
+    Docs["Swagger UI (/api/docs & /api/docs.json)"]
     SockGW["Socket.IO Gateway & Auth Handshake"]
     Ctrl["Controllers / Socket Handlers"]
     Val["Zod Validators"]
-    Svc["Services (Business Logic + DI)"]
-    Repo["Repositories (Prisma Adapters)"]
+    Svc["Services (Business Logic + Constructor DI)"]
+    Repo["Repositories (Prisma Adapters + IFileRepository)"]
     Emit["RealtimeEmitter Port"]
   end
 
-  DB[("SQLite via Prisma ORM")]
-  FS[("Local File Uploads")]
+  DB[("SQLite (Dev/Test) / Neon PostgreSQL (Prod)")]
+  Media[("StoredFile Table (Binary Media + HTTP 206 Range)")]
 
   UI --> Store
   Store --> API
   Store --> SockClient
-  API -->|"HTTP /api/*"| Routes
-  SockClient <-->|"WebSocket"| SockGW
+  API -->|"HTTPS /api/*"| Routes
+  Routes --> Docs
+  SockClient <-->|"WSS WebSocket"| SockGW
   Routes --> Val --> Ctrl
   SockGW --> Val --> Ctrl
   Ctrl --> Svc
   Svc --> Repo --> DB
+  Repo --> Media
   Svc --> Emit --> SockGW
-  Routes --> FS
 ```
 
 ---
@@ -50,7 +54,7 @@ sequenceDiagram
   participant S as Socket.IO Server
   participant M as MessageService
   participant R as MessageRepository
-  participant DB as SQLite DB
+  participant DB as Database (SQLite / PostgreSQL)
   participant B as Recipient Client
 
   A->>S: message:send (JWT-authenticated socket)
@@ -72,6 +76,8 @@ sequenceDiagram
 ---
 
 ## 3. Normalized Database Entity-Relationship Diagram
+
+Matches [`backend/prisma/schema.postgres.prisma`](../backend/prisma/schema.postgres.prisma) (and SQLite equivalent `schema.prisma`):
 
 ```mermaid
 erDiagram
@@ -100,10 +106,19 @@ erDiagram
     boolean isOnline
     datetime lastSeenAt
   }
+  RefreshToken {
+    string id PK
+    string tokenHash UK
+    string userId FK
+    datetime expiresAt
+    datetime revokedAt
+    datetime createdAt
+  }
   Conversation {
     string id PK
     string type
     string name
+    string avatarUrl
     string themeId
     string quickEmoji
     datetime lastMessageAt
@@ -127,6 +142,7 @@ erDiagram
     string content
     string replyToId FK
     boolean isEdited
+    boolean isForwarded
     boolean deletedForAll
     string deletedForUserIds
     datetime createdAt
@@ -156,6 +172,14 @@ erDiagram
     string blockerId FK
     string blockedId FK
   }
+  StoredFile {
+    string id PK
+    string filename UK
+    string mimeType
+    int sizeBytes
+    bytes data
+    datetime createdAt
+  }
 ```
 
 ---
@@ -164,10 +188,10 @@ erDiagram
 
 | Pattern | Where Applied | Purpose |
 |---|---|---|
-| **Repository Pattern** | `backend/src/repositories/` | Decouples business logic from Prisma/SQLite queries via explicit interfaces (`IUserRepository`, `IMessageRepository`, etc.). |
+| **Repository Pattern** | `backend/src/repositories/` | Decouples business logic from Prisma queries via explicit interfaces (`IUserRepository`, `IConversationRepository`, `IMessageRepository`, `IBlockRepository`, `IRefreshTokenRepository`, `IFileRepository` / `PrismaFileRepository`). |
 | **Dependency Injection** | `backend/src/services/` & `backend/src/app.ts` | Services accept repository interfaces through their constructors, enabling isolated unit testing with mock repositories. |
-| **Composition Root / Factory** | `createApp()` in `backend/src/app.ts` | Wires concrete repositories, services, middleware, and controllers in one place for both production server startup and integration tests. |
-| **Middleware Chain** | `backend/src/middleware/` | Composable Helmet, CORS, rate limit, auth, Zod validation, upload, and centralized error handling pipelines. |
+| **Composition Root / Factory** | `createApp()` in `backend/src/app.ts` | Wires concrete repositories, services, middleware, and controllers in one place for production serving, unified single-port mode, and integration tests. |
+| **Middleware Chain** | `backend/src/middleware/` | Composable Helmet, CORS, rate limit, auth, Zod validation, Multer memory upload, and centralized error handling pipelines. |
 | **Event Handler Registry** | `backend/src/socket/handlers/` | Separates Socket.IO events by domain (`presence`, `conversation`, `message`). |
 | **Observer / Pub-Sub** | Socket.IO rooms (`user:<id>`, `conv:<id>`) & Zustand stores | Pushes real-time state updates cleanly to subscribed clients and UI components. |
-| **Shared Contract DTOs** | `shared/src/` | Single source of truth for REST payloads, themes, and typed Socket.IO events across client and server. |
+| **Shared Contract DTOs & OpenAPI** | `shared/src/` & `backend/src/docs/openapi.ts` | Single source of truth for REST payloads, themes, and typed Socket.IO events, plus live OpenAPI 3.0.3 / Swagger UI documentation (`/api/docs`). |
