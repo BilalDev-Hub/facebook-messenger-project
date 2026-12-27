@@ -5,20 +5,18 @@ RUN apt-get update -y \
   && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
-# Non-root user required by Hugging Face Spaces (uid 1000)
-RUN useradd -m -u 1000 user
-
 WORKDIR /app
 
-COPY --chown=user:user package.json ./
-COPY --chown=user:user scripts ./scripts
-COPY --chown=user:user shared ./shared
-COPY --chown=user:user backend ./backend
-COPY --chown=user:user frontend ./frontend
+COPY --chown=node:node package.json ./
+COPY --chown=node:node scripts ./scripts
+COPY --chown=node:node shared ./shared
+COPY --chown=node:node backend ./backend
+COPY --chown=node:node frontend ./frontend
 
-RUN mkdir -p /app/backend/uploads && chown -R user:user /app
+RUN mkdir -p /app/backend/uploads && chown -R node:node /app
 
-USER user
+# node:22-bookworm-slim already includes non-root user `node` (uid 1000)
+USER node
 
 # Build shared, backend (with PostgreSQL Prisma client), and frontend
 RUN DB_PROVIDER=postgresql \
