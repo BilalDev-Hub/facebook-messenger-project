@@ -14,3 +14,7 @@ export const updateProfileSchema = z.object({
 export const userIdParamSchema = z.object({
   id: z.string().min(1),
 });
+
+export const usernameParamSchema = z.object({
+  username: z.string().trim().min(1).max(40),
+});

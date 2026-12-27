@@ -19,6 +19,8 @@ interface MessagesStateBucket {
   isLoading: boolean;
 }
 
+export type ConnectionStatus = 'connected' | 'connecting' | 'reconnecting' | 'offline';
+
 interface ChatState {
   conversations: ConversationDTO[];
   archivedConversations: ConversationDTO[];
@@ -30,6 +32,7 @@ interface ChatState {
   editingMessage: MessageDTO | null;
   isLoadingConversations: boolean;
   currentUserId: string | null;
+  connectionStatus: ConnectionStatus;
 
   reset: () => void;
   bindSocketAndLoad: (userId: string, accessToken: string) => Promise<void>;
@@ -93,6 +96,20 @@ function placeConversation(
 }
 
 let boundSocket: MessengerSocket | null = null;
+let onlineListener: (() => void) | null = null;
+let offlineListener: (() => void) | null = null;
+
+function detachNetworkListeners(): void {
+  if (typeof window === 'undefined') return;
+  if (onlineListener) {
+    window.removeEventListener('online', onlineListener);
+    onlineListener = null;
+  }
+  if (offlineListener) {
+    window.removeEventListener('offline', offlineListener);
+    offlineListener = null;
+  }
+}
 
 export const useChatStore = create<ChatState>((set, get) => ({
   conversations: [],
@@ -105,9 +122,12 @@ export const useChatStore = create<ChatState>((set, get) => ({
   editingMessage: null,
   isLoadingConversations: false,
   currentUserId: null,
+  connectionStatus:
+    typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'connecting',
 
   reset: () => {
     boundSocket = null;
+    detachNetworkListeners();
     set({
       conversations: [],
       archivedConversations: [],
@@ -119,16 +139,100 @@ export const useChatStore = create<ChatState>((set, get) => ({
       editingMessage: null,
       isLoadingConversations: false,
       currentUserId: null,
+      connectionStatus:
+        typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'connecting',
     });
   },
 
   bindSocketAndLoad: async (userId, accessToken) => {
-    set({ currentUserId: userId });
+    set({
+      currentUserId: userId,
+      connectionStatus:
+        typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'connecting',
+    });
     const socket = connectSocket(accessToken);
+
+    if (typeof window !== 'undefined' && !onlineListener) {
+      onlineListener = () => {
+        const s = getSocket();
+        if (s?.connected) {
+          set({ connectionStatus: 'connected' });
+        } else {
+          set({ connectionStatus: 'reconnecting' });
+          s?.connect();
+        }
+      };
+      offlineListener = () => {
+        set({ connectionStatus: 'offline' });
+      };
+      window.addEventListener('online', onlineListener);
+      window.addEventListener('offline', offlineListener);
+    }
 
     if (boundSocket !== socket) {
       boundSocket = socket;
       socket.removeAllListeners();
+
+      socket.on('connect', () => {
+        set({ connectionStatus: 'connected' });
+      });
+
+      socket.on('disconnect', () => {
+        set({
+          connectionStatus:
+            typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'reconnecting',
+        });
+      });
+
+      socket.on('connect_error', () => {
+        set({
+          connectionStatus:
+            typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'reconnecting',
+        });
+      });
+
+      socket.io.off('reconnect_attempt');
+      socket.io.off('reconnect');
+      socket.io.on('reconnect_attempt', () => {
+        set({
+          connectionStatus:
+            typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'reconnecting',
+        });
+      });
+      socket.io.on('reconnect', () => {
+        set({ connectionStatus: 'connected' });
+        const activeId = get().activeConversationId;
+        void Promise.all([
+          get().loadConversations(false),
+          get().loadConversations(true),
+          get().loadActiveUsers(),
+        ]);
+        if (activeId) {
+          socket.emit('conversation:join', activeId);
+          void conversationApi
+            .listMessages(activeId, { limit: 40 })
+            .then((res) => {
+              set((prev) => ({
+                messagesByConv: {
+                  ...prev.messagesByConv,
+                  [activeId]: {
+                    items: res.messages,
+                    nextCursor: res.nextCursor,
+                    hasMore: res.hasMore,
+                    isLoading: false,
+                  },
+                },
+              }));
+            })
+            .catch(() => {
+              // Keep existing messages on transient failure
+            });
+        }
+      });
+
+      if (socket.connected) {
+        set({ connectionStatus: 'connected' });
+      }
 
       socket.on('presence:update', ({ userId: targetId, isOnline, lastSeenAt }) => {
         set((state) => {

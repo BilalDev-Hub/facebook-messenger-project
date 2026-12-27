@@ -7,6 +7,7 @@ import {
   searchUsersQuerySchema,
   updateProfileSchema,
   userIdParamSchema,
+  usernameParamSchema,
 } from '../validators/user.validator.js';
 
 export function createUserRoutes(controller: UserController): Router {
@@ -19,6 +20,11 @@ export function createUserRoutes(controller: UserController): Router {
     asyncHandler(controller.search),
   );
   router.get('/active', asyncHandler(controller.active));
+  router.get(
+    '/by-username/:username',
+    validate({ params: usernameParamSchema }),
+    asyncHandler(controller.byUsername),
+  );
   router.patch('/me', validate({ body: updateProfileSchema }), asyncHandler(controller.updateMe));
   router.get('/blocked', asyncHandler(controller.listBlocked));
   router.post('/:id/block', validate({ params: userIdParamSchema }), asyncHandler(controller.block));

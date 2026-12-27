@@ -27,6 +27,8 @@ A full-stack **Facebook Messenger** web clone built with strict **Software Const
 7. **Voice Messages (Audio Notes)** — Record directly from the composer with live timer, upload securely, and play inline with a clickable waveform-style progress bar.
 8. **Profile & Group Avatar Uploads** — Upload custom profile photos and admin-managed group avatars, synced in real time to all connected participants.
 9. **Message Forwarding & Notifications** — Forward text, photos, files, or voice notes to multiple chats with a `Forwarded` badge; Web Audio notification chime & optional browser desktop notifications that respect per-chat Mute.
+10. **Cross-Network Messaging & Invite Links** — Network-agnostic backend (`0.0.0.0`), flexible CORS for LAN/HTTPS tunnels, unified single-port serving (`npm run start:unified`), exact `@username` lookup, shareable invite links (`/?chat=<username>`), and automatic Socket.IO reconnection + resync with status banner.
+11. **Responsive Mobile & Desktop Shell** — Authentic Messenger desktop left rail (`Chats`, `People`, `Archived`, `Invite`, theme toggle, profile) and mobile bottom tab bar, `100dvh` safe-area layout, slide-over info drawer on tablets/phones, smart scroll-to-bottom button, and tap-to-reveal message actions on touch devices.
 
 ---
 
@@ -71,6 +73,12 @@ npm run dev
 - **Frontend:** `http://localhost:5173`
 - **Backend API:** `http://localhost:4000` (`GET /api/health`)
 - **Interactive API Docs (Swagger UI):** `http://localhost:4000/api/docs` (raw JSON at `/api/docs.json`)
+
+### 4. Unified Single-Port Mode (Ready for LAN / Cross-Network Tunnels)
+```bash
+npm run start:unified
+```
+Serves the built frontend, REST API, uploaded media, and Socket.IO WebSockets together on one port (`http://localhost:4000` and your LAN IPv4 address printed in the terminal). No cloud deployment is configured yet.
 
 ---
 

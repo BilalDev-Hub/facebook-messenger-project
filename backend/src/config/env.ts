@@ -5,9 +5,14 @@ dotenv.config();
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  HOST: z.string().min(1).default('0.0.0.0'),
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.string().min(1).default('file:./dev.db'),
   CLIENT_URL: z.string().min(1).default('http://localhost:5173'),
+  SERVE_FRONTEND: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => v === 'true'),
   JWT_ACCESS_SECRET: z
     .string()
     .min(16)

@@ -26,6 +26,29 @@ export class UserService {
     return this.userRepo.listActiveUsers(requesterId, 20);
   }
 
+  async findByUsername(username: string, requesterId: string): Promise<PublicUserDTO> {
+    const cleaned = username.trim().replace(/^@/, '').toLowerCase();
+    if (!cleaned) {
+      throw AppError.badRequest('Username is required.');
+    }
+    const found = await this.userRepo.findByUsername(cleaned);
+    if (!found) {
+      throw AppError.notFound(`No user found with username "@${cleaned}".`);
+    }
+    if (found.id === requesterId) {
+      throw AppError.badRequest('You cannot start a direct chat with your own username.');
+    }
+    return {
+      id: found.id,
+      username: found.username,
+      displayName: found.displayName,
+      avatarUrl: found.avatarUrl,
+      bio: found.bio,
+      isOnline: found.showActiveStatus ? found.isOnline : false,
+      lastSeenAt: found.lastSeenAt,
+    };
+  }
+
   async updateProfile(userId: string, data: UpdateUserData): Promise<UserDTO> {
     const existing = await this.userRepo.findById(userId);
     if (!existing) {

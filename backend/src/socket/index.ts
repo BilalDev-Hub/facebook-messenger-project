@@ -1,7 +1,7 @@
 import type { Server as HttpServer } from 'http';
 import { Server } from 'socket.io';
 import type { ClientToServerEvents, ServerToClientEvents } from '@messenger/shared';
-import { env } from '../config/env.js';
+import { createCorsOriginHandler } from '../config/cors.js';
 import type { IConversationRepository, RealtimeEmitter } from '../repositories/interfaces.js';
 import type { MessageService } from '../services/message.service.js';
 import type { PresenceService } from '../services/presence.service.js';
@@ -27,9 +27,11 @@ export function createSocketServer(
     SocketData
   >(httpServer, {
     cors: {
-      origin: env.CLIENT_URL,
+      origin: createCorsOriginHandler(),
       credentials: true,
     },
+    pingInterval: 25000,
+    pingTimeout: 20000,
   });
 
   io.use(socketAuthMiddleware);

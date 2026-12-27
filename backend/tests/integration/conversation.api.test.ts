@@ -202,4 +202,32 @@ describe('Conversations & Messages API Integration Tests', () => {
     expect(avatarRes.status).toBe(200);
     expect(avatarRes.body.conversation.avatarUrl).toBe('/uploads/group-avatar.png');
   });
+
+  it('supports looking up a user by exact username for direct invite links', async () => {
+    const ali = await registerUser(app, 'ali4@t.com', 'ali_4', 'Ali Four');
+    const sara = await registerUser(app, 'sara4@t.com', 'sara_4', 'Sara Four');
+
+    const ok = await request(app)
+      .get('/api/users/by-username/sara_4')
+      .set('Authorization', `Bearer ${ali.token}`);
+    expect(ok.status).toBe(200);
+    expect(ok.body.user.id).toBe(sara.id);
+    expect(ok.body.user.username).toBe('sara_4');
+
+    const withAt = await request(app)
+      .get('/api/users/by-username/@sara_4')
+      .set('Authorization', `Bearer ${ali.token}`);
+    expect(withAt.status).toBe(200);
+    expect(withAt.body.user.id).toBe(sara.id);
+
+    const selfRes = await request(app)
+      .get('/api/users/by-username/ali_4')
+      .set('Authorization', `Bearer ${ali.token}`);
+    expect(selfRes.status).toBe(400);
+
+    const missingRes = await request(app)
+      .get('/api/users/by-username/does_not_exist')
+      .set('Authorization', `Bearer ${ali.token}`);
+    expect(missingRes.status).toBe(404);
+  });
 });

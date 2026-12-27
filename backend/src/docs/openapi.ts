@@ -242,6 +242,19 @@ export const openApiSpec = {
         responses: { '200': { description: 'Active users list' } },
       },
     },
+    '/api/users/by-username/{username}': {
+      get: {
+        tags: ['Users'],
+        summary: 'Look up a user by exact username (for direct invite links)',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'username', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          '200': { description: 'Matched public user profile' },
+          '400': { description: 'Cannot target your own username' },
+          '404': { description: 'User not found' },
+        },
+      },
+    },
     '/api/users/me': {
       patch: {
         tags: ['Users'],

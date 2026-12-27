@@ -5,21 +5,29 @@ import { AppError } from '../errors/AppError.js';
 
 const REFRESH_COOKIE_NAME = 'messenger_refresh_token';
 
-function setRefreshCookie(res: Response, token: string): void {
+function isRequestSecure(req: Request): boolean {
+  const proto = req.headers['x-forwarded-proto'];
+  if (typeof proto === 'string') {
+    return proto.split(',')[0]?.trim().toLowerCase() === 'https';
+  }
+  return req.secure;
+}
+
+function setRefreshCookie(res: Response, token: string, secure: boolean): void {
   res.cookie(REFRESH_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
+    secure,
     maxAge: env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000,
     path: '/api/auth',
   });
 }
 
-function clearRefreshCookie(res: Response): void {
+function clearRefreshCookie(res: Response, secure: boolean): void {
   res.clearCookie(REFRESH_COOKIE_NAME, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
+    secure,
     path: '/api/auth',
   });
 }
@@ -29,27 +37,27 @@ export class AuthController {
 
   register = async (req: Request, res: Response): Promise<void> => {
     const result = await this.authService.register(req.body);
-    setRefreshCookie(res, result.refreshToken);
+    setRefreshCookie(res, result.refreshToken, isRequestSecure(req));
     res.status(201).json(result.response);
   };
 
   login = async (req: Request, res: Response): Promise<void> => {
     const result = await this.authService.login(req.body);
-    setRefreshCookie(res, result.refreshToken);
+    setRefreshCookie(res, result.refreshToken, isRequestSecure(req));
     res.status(200).json(result.response);
   };
 
   refresh = async (req: Request, res: Response): Promise<void> => {
     const token = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
     const result = await this.authService.refresh(token);
-    setRefreshCookie(res, result.refreshToken);
+    setRefreshCookie(res, result.refreshToken, isRequestSecure(req));
     res.status(200).json(result.response);
   };
 
   logout = async (req: Request, res: Response): Promise<void> => {
     const token = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
     await this.authService.logout(token);
-    clearRefreshCookie(res);
+    clearRefreshCookie(res, isRequestSecure(req));
     res.status(204).send();
   };
 

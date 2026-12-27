@@ -9,6 +9,8 @@ export function getSocket(): MessengerSocket | null {
   return socketInstance;
 }
 
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/$/, '') ?? '';
+
 export function connectSocket(accessToken: string): MessengerSocket {
   if (socketInstance) {
     socketInstance.auth = { token: accessToken };
@@ -18,12 +20,13 @@ export function connectSocket(accessToken: string): MessengerSocket {
     return socketInstance;
   }
 
-  socketInstance = io({
+  socketInstance = io(API_BASE || undefined, {
     auth: { token: accessToken },
     transports: ['websocket', 'polling'],
     reconnection: true,
     reconnectionDelay: 1000,
-    reconnectionAttempts: 10,
+    reconnectionDelayMax: 10000,
+    reconnectionAttempts: Infinity,
   });
 
   return socketInstance;

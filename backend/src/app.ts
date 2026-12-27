@@ -1,9 +1,12 @@
 import express from 'express';
+import fs from 'fs';
+import path from 'path';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import type { PrismaClient } from '@prisma/client';
+import { createCorsOriginHandler } from './config/cors.js';
 import { env } from './config/env.js';
 import { openApiSpec } from './docs/openapi.js';
 import { AuthController } from './controllers/auth.controller.js';
@@ -50,6 +53,7 @@ export interface AppContext {
 
 export function createApp(prisma: PrismaClient): AppContext {
   const app = express();
+  app.set('trust proxy', 1);
   let realtimeEmitter: RealtimeEmitter | null = null;
   const getEmitter = () => realtimeEmitter;
 
@@ -88,7 +92,7 @@ export function createApp(prisma: PrismaClient): AppContext {
   );
   app.use(
     cors({
-      origin: env.CLIENT_URL,
+      origin: createCorsOriginHandler(),
       credentials: true,
     }),
   );
@@ -126,6 +130,19 @@ export function createApp(prisma: PrismaClient): AppContext {
   app.use('/api/conversations', createConversationRoutes(conversationController, messageController));
   app.use('/api/messages', createMessageRoutes(messageController));
   app.use('/api/uploads', createUploadRoutes(uploadController));
+
+  // Optional unified single-port frontend serving (for LAN / external tunnels / production)
+  const frontendDistDir = path.resolve(process.cwd(), '../frontend/dist');
+  const frontendIndexHtml = path.join(frontendDistDir, 'index.html');
+  if (
+    (env.SERVE_FRONTEND || env.NODE_ENV === 'production') &&
+    fs.existsSync(frontendIndexHtml)
+  ) {
+    app.use(express.static(frontendDistDir));
+    app.get(/^(?!\/api(?:\/|$)|\/uploads(?:\/|$)|\/socket\.io(?:\/|$)).*/, (_req, res) => {
+      res.sendFile(frontendIndexHtml);
+    });
+  }
 
   // 404 fallback
   app.use((_req, res) => {

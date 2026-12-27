@@ -47,6 +47,7 @@ export function MessageBubble({
 }: MessageBubbleProps) {
   const [showReactions, setShowReactions] = useState(false);
   const [showDeleteMenu, setShowDeleteMenu] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const { setReplyToMessage, setEditingMessage, deleteMessage, reactToMessage } = useChatStore();
   const { setLightboxUrl, setForwardingMessage, showToast } = useUiStore();
 
@@ -107,7 +108,9 @@ export function MessageBubble({
         </span>
       )}
 
-      <div className={`flex max-w-[78%] items-end gap-2 ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
+      <div
+        className={`flex max-w-[85%] items-end gap-2 sm:max-w-[75%] ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}
+      >
         {!isOwn && (
           <div className="w-7 shrink-0">
             {isLastInGroup && (
@@ -116,7 +119,12 @@ export function MessageBubble({
           </div>
         )}
 
-        <div className={`relative flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
+        <div
+          className={`relative flex min-w-0 flex-col ${isOwn ? 'items-end' : 'items-start'}`}
+          onClick={() => {
+            if (!message.deletedForAll) setActionsOpen((v) => !v);
+          }}
+        >
           {/* Forwarded indicator */}
           {message.isForwarded && !message.deletedForAll && (
             <span className="mb-0.5 inline-flex items-center gap-1 px-1 text-[10.5px] font-medium text-slate-400">
@@ -255,9 +263,15 @@ export function MessageBubble({
           )}
         </div>
 
-        {/* Hover action toolbar */}
+        {/* Hover & tap-to-reveal action toolbar */}
         {!message.deletedForAll && (
-          <div className="relative mb-1 flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+          <div
+            className={`relative mb-1 flex shrink-0 items-center gap-0.5 transition-opacity focus-within:opacity-100 md:opacity-0 md:group-hover:opacity-100 ${
+              actionsOpen || showReactions || showDeleteMenu
+                ? 'opacity-100'
+                : 'pointer-events-none opacity-0 md:pointer-events-auto'
+            }`}
+          >
             <button
               type="button"
               onClick={() => {
@@ -309,7 +323,7 @@ export function MessageBubble({
 
             {showReactions && (
               <div
-                className={`absolute bottom-8 z-30 flex items-center gap-0.5 rounded-full border border-slate-200 bg-white px-2 py-1 shadow-lg dark:border-[#3e4042] dark:bg-[#242526] ${
+                className={`absolute bottom-8 z-30 flex max-w-[calc(100vw-2rem)] items-center gap-0.5 rounded-full border border-slate-200 bg-white px-2 py-1 shadow-lg dark:border-[#3e4042] dark:bg-[#242526] ${
                   isOwn ? 'right-0' : 'left-0'
                 }`}
               >
@@ -331,7 +345,7 @@ export function MessageBubble({
 
             {showDeleteMenu && (
               <div
-                className={`absolute bottom-8 z-30 w-44 rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-[#3e4042] dark:bg-[#242526] ${
+                className={`absolute bottom-8 z-30 w-44 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-[#3e4042] dark:bg-[#242526] ${
                   isOwn ? 'right-0' : 'left-0'
                 }`}
               >

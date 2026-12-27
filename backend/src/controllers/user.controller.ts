@@ -22,6 +22,12 @@ export class UserController {
     res.status(200).json({ users });
   };
 
+  byUsername = async (req: Request, res: Response): Promise<void> => {
+    if (!req.userId) throw AppError.unauthorized();
+    const user = await this.userService.findByUsername(req.params.username, req.userId);
+    res.status(200).json({ user });
+  };
+
   updateMe = async (req: Request, res: Response): Promise<void> => {
     if (!req.userId) throw AppError.unauthorized();
     const user = await this.userService.updateProfile(req.userId, req.body);

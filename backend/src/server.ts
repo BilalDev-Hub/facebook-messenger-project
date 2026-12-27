@@ -1,4 +1,5 @@
 import http from 'http';
+import os from 'os';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { disconnectPrisma, getPrismaClient } from './config/prisma.js';
@@ -17,9 +18,21 @@ async function bootstrap(): Promise<void> {
 
   context.setRealtimeEmitter(emitter);
 
-  httpServer.listen(env.PORT, () => {
+  httpServer.listen(env.PORT, env.HOST, () => {
     console.log(`[Messenger Server] Running on http://localhost:${env.PORT}`);
-    console.log(`[Messenger Server] Accepting client origin: ${env.CLIENT_URL}`);
+    const nets = os.networkInterfaces();
+    for (const iface of Object.values(nets)) {
+      if (!iface) continue;
+      for (const info of iface) {
+        if (info.family === 'IPv4' && !info.internal) {
+          console.log(`[Messenger Server] Network address: http://${info.address}:${env.PORT}`);
+        }
+      }
+    }
+    if (env.SERVE_FRONTEND || env.NODE_ENV === 'production') {
+      console.log('[Messenger Server] Unified frontend serving enabled (single-port mode).');
+    }
+    console.log(`[Messenger Server] Allowed origins: ${env.CLIENT_URL} (+ LAN/tunnel in dev)`);
   });
 
   const shutdown = async (): Promise<void> => {

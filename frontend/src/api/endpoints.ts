@@ -37,6 +37,11 @@ export const userApi = {
 
   active: () => apiRequest<{ users: PublicUserDTO[] }>('/users/active'),
 
+  findByUsername: (username: string) =>
+    apiRequest<{ user: PublicUserDTO }>(
+      `/users/by-username/${encodeURIComponent(username.trim().replace(/^@/, ''))}`,
+    ),
+
   updateMe: (payload: {
     displayName?: string;
     bio?: string | null;

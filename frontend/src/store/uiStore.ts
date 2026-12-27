@@ -48,9 +48,9 @@ interface UiState {
   desktopNotificationsEnabled: boolean;
   showInfoDrawer: boolean;
   showSearchInChat: boolean;
-  activeTab: 'inbox' | 'archived';
+  activeTab: 'inbox' | 'people' | 'archived';
   mobileView: 'sidebar' | 'chat';
-  activeModal: null | 'new-chat' | 'new-group' | 'profile' | 'theme' | 'nicknames';
+  activeModal: null | 'new-chat' | 'new-group' | 'profile' | 'theme' | 'nicknames' | 'share';
   forwardingMessage: MessageDTO | null;
   lightboxUrl: string | null;
   toastMessage: string | null;
@@ -62,7 +62,7 @@ interface UiState {
   setShowInfoDrawer: (show: boolean) => void;
   toggleSearchInChat: () => void;
   setShowSearchInChat: (show: boolean) => void;
-  setActiveTab: (tab: 'inbox' | 'archived') => void;
+  setActiveTab: (tab: 'inbox' | 'people' | 'archived') => void;
   setMobileView: (view: 'sidebar' | 'chat') => void;
   setActiveModal: (modal: UiState['activeModal']) => void;
   setForwardingMessage: (message: MessageDTO | null) => void;
@@ -83,7 +83,7 @@ export const useUiStore = create<UiState>((set) => ({
   soundEnabled: typeof window !== 'undefined' ? readBool(SOUND_KEY, true) : true,
   desktopNotificationsEnabled:
     typeof window !== 'undefined' ? readBool(DESKTOP_NOTIF_KEY, false) : false,
-  showInfoDrawer: true,
+  showInfoDrawer: typeof window !== 'undefined' ? window.innerWidth >= 1280 : true,
   showSearchInChat: false,
   activeTab: 'inbox',
   mobileView: 'sidebar',

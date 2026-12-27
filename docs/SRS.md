@@ -63,6 +63,12 @@ This document defines the functional and non-functional requirements for replica
 - **FR-8.3 (Message Forwarding):** Users can forward any non-system, non-unsent message (including text, images, files, and voice notes) to one or more conversations, displaying a `Forwarded` indicator.
 - **FR-8.4 (Sound & Desktop Notifications):** Incoming messages in unmuted chats play a Web Audio notification chime (toggleable) and optionally trigger browser desktop notifications (toggleable, permission-aware).
 
+### FR-9: Cross-Network Connectivity & Responsive Messenger Shell
+- **FR-9.1 (Network-Agnostic Backend & Unified Single-Port Mode):** The backend binds to `0.0.0.0`, validates origins via a flexible CORS handler supporting configured origins, LAN private IPs, and HTTPS tunnel domains, trusts reverse proxy headers for secure cookies, and optionally serves the built frontend SPA from the same port (`SERVE_FRONTEND=true` / `npm run start:unified`).
+- **FR-9.2 (Direct Invite Links & Username Lookup):** Users can look up another user by exact username (`GET /api/users/by-username/:username`) and share personal invite links (`/?chat=<username>`) that automatically open that direct chat after login or registration.
+- **FR-9.3 (Resilient Reconnection & Resync):** Socket.IO uses continuous backoff reconnection and resyncs conversations, active users, and active messages upon reconnect or browser `online` events, surfaced via a slim status banner.
+- **FR-9.4 (Responsive Mobile & Desktop Navigation):** Desktop uses a slim left navigation rail (`Chats`, `People`, `Archived`, `Invite`, theme toggle, profile) + sidebar + chat pane + docked info drawer; mobile uses `100dvh` full-height layout with a bottom tab bar, safe-area insets, tap-to-reveal message actions, smart scroll-to-bottom button, and a slide-over info drawer.
+
 ---
 
 ## 3. Non-Functional Requirements

@@ -1,5 +1,7 @@
 import type { ApiErrorResponse } from '@messenger/shared';
 
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/$/, '') ?? '';
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -46,7 +48,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     }
   }
 
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${API_BASE}/api${path}`, {
     ...rest,
     headers,
     credentials: 'include',

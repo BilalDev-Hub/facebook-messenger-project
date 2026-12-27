@@ -252,7 +252,7 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
   }
 
   return (
-    <div className="relative border-t border-black/8 bg-white px-4 py-3 dark:border-white/8 dark:bg-[#1b1c1f]">
+    <div className="pb-safe relative shrink-0 border-t border-black/8 bg-white px-3 pt-2.5 sm:px-4 sm:pt-3 dark:border-white/8 dark:bg-[#1b1c1f]">
       {/* Reply / Edit Banner */}
       {(replyToMessage || editingMessage) && (
         <div className="mb-2 flex items-center justify-between rounded-xl bg-slate-100 px-3 py-1.5 text-xs dark:bg-[#3a3b3c]">

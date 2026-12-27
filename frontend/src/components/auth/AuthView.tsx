@@ -49,7 +49,7 @@ export function AuthView() {
   };
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto bg-[#f6f7f9] p-5 text-[#111318] dark:bg-[#111214] dark:text-[#eceef2]">
+    <div className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-y-auto bg-[#f6f7f9] px-5 pt-16 pb-8 text-[#111318] md:py-8 dark:bg-[#111214] dark:text-[#eceef2]">
       <div className="absolute top-5 right-5 flex items-center gap-2">
         <a
           href="/api/docs"
