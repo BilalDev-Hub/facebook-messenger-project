@@ -60,24 +60,18 @@ const MIME_TO_EXT: Record<string, string> = {
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
 };
 
-function normalizeMimeType(mimeType: string): string {
+export function normalizeMimeType(mimeType: string): string {
   return mimeType.split(';')[0]?.trim().toLowerCase() ?? '';
 }
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, UPLOADS_DIR);
-  },
-  filename: (_req, file, cb) => {
-    const baseMime = normalizeMimeType(file.mimetype);
-    const ext = MIME_TO_EXT[baseMime] ?? path.extname(file.originalname).slice(0, 10);
-    const uniqueName = `${Date.now()}-${crypto.randomBytes(12).toString('hex')}${ext}`;
-    cb(null, uniqueName);
-  },
-});
+export function generateSafeUploadFilename(originalName: string, mimeType: string): string {
+  const baseMime = normalizeMimeType(mimeType);
+  const ext = MIME_TO_EXT[baseMime] ?? path.extname(originalName).slice(0, 10);
+  return `${Date.now()}-${crypto.randomBytes(12).toString('hex')}${ext}`;
+}
 
 export const uploadSingle = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: {
     fileSize: MAX_UPLOAD_BYTES,
     files: 1,

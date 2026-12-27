@@ -167,6 +167,25 @@ export interface IBlockRepository {
   listBlockedUsers(blockerId: string): Promise<PublicUserDTO[]>;
 }
 
+export interface StoredFileRecord {
+  id: string;
+  filename: string;
+  mimeType: string;
+  sizeBytes: number;
+  data: Uint8Array;
+  createdAt: Date;
+}
+
+export interface IFileRepository {
+  save(data: {
+    filename: string;
+    mimeType: string;
+    sizeBytes: number;
+    data: Uint8Array;
+  }): Promise<{ filename: string; mimeType: string; sizeBytes: number }>;
+  findByFilename(filename: string): Promise<StoredFileRecord | null>;
+}
+
 export interface RealtimeEmitter {
   emitToConversation<E extends keyof import('@messenger/shared').ServerToClientEvents>(
     conversationId: string,

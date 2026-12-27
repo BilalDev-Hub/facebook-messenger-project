@@ -164,16 +164,30 @@ describe('Conversations & Messages API Integration Tests', () => {
       .send({ name: 'Forward Target', participantIds: [omar.id] });
     const groupId = groupRes.body.conversation.id as string;
 
-    // Upload audio voice note
+    // Upload audio voice note (persisted in DB)
+    const audioPayload = Buffer.from('fake-webm-audio-bytes');
     const uploadRes = await request(app)
       .post('/api/uploads')
       .set('Authorization', `Bearer ${ali.token}`)
-      .attach('file', Buffer.from('fake-webm-audio-bytes'), {
+      .attach('file', audioPayload, {
         filename: 'voice-note.webm',
         contentType: 'audio/webm',
       });
     expect(uploadRes.status).toBe(201);
     expect(uploadRes.body.file.url).toMatch(/\.webm$/);
+
+    // Serve full media from DB
+    const serveRes = await request(app).get(uploadRes.body.file.url as string);
+    expect(serveRes.status).toBe(200);
+    expect(serveRes.headers['accept-ranges']).toBe('bytes');
+    expect(serveRes.headers['content-type']).toMatch(/audio\/webm/);
+
+    // Serve HTTP 206 partial Range for mobile audio seeking
+    const rangeRes = await request(app)
+      .get(uploadRes.body.file.url as string)
+      .set('Range', 'bytes=0-3');
+    expect(rangeRes.status).toBe(206);
+    expect(rangeRes.headers['content-range']).toBe(`bytes 0-3/${audioPayload.byteLength}`);
 
     // Send AUDIO message
     const audioMsgRes = await request(app)

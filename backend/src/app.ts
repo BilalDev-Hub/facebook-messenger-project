@@ -18,6 +18,7 @@ import { errorMiddleware } from './middleware/error.middleware.js';
 import { UPLOADS_DIR } from './middleware/upload.middleware.js';
 import { PrismaBlockRepository } from './repositories/block.repository.js';
 import { PrismaConversationRepository } from './repositories/conversation.repository.js';
+import { PrismaFileRepository } from './repositories/file.repository.js';
 import type { RealtimeEmitter } from './repositories/interfaces.js';
 import { PrismaMessageRepository } from './repositories/message.repository.js';
 import { PrismaRefreshTokenRepository, PrismaUserRepository } from './repositories/user.repository.js';
@@ -31,6 +32,7 @@ import { ConversationService } from './services/conversation.service.js';
 import { MessageService } from './services/message.service.js';
 import { PresenceService } from './services/presence.service.js';
 import { UserService } from './services/user.service.js';
+import { asyncHandler } from './utils/asyncHandler.js';
 
 export interface AppContext {
   app: express.Express;
@@ -48,6 +50,7 @@ export interface AppContext {
     conversationRepo: PrismaConversationRepository;
     messageRepo: PrismaMessageRepository;
     blockRepo: PrismaBlockRepository;
+    fileRepo: PrismaFileRepository;
   };
 }
 
@@ -63,6 +66,7 @@ export function createApp(prisma: PrismaClient): AppContext {
   const conversationRepo = new PrismaConversationRepository(prisma);
   const messageRepo = new PrismaMessageRepository(prisma);
   const blockRepo = new PrismaBlockRepository(prisma);
+  const fileRepo = new PrismaFileRepository(prisma);
 
   // Composition Root — Services (Constructor DI)
   const authService = new AuthService(userRepo, refreshTokenRepo);
@@ -81,7 +85,7 @@ export function createApp(prisma: PrismaClient): AppContext {
   const userController = new UserController(userService, conversationService);
   const conversationController = new ConversationController(conversationService);
   const messageController = new MessageController(messageService);
-  const uploadController = new UploadController();
+  const uploadController = new UploadController(fileRepo);
 
   // Global Security & Parsing Middleware
   app.use(
@@ -99,7 +103,8 @@ export function createApp(prisma: PrismaClient): AppContext {
   app.use(express.json({ limit: '2mb' }));
   app.use(cookieParser());
 
-  // Static uploaded media files
+  // Uploaded media files (DB-backed with HTTP Range support, falling back to legacy local disk)
+  app.get('/uploads/:filename', asyncHandler(uploadController.serve));
   app.use(
     '/uploads',
     express.static(UPLOADS_DIR, {
@@ -175,6 +180,7 @@ export function createApp(prisma: PrismaClient): AppContext {
       conversationRepo,
       messageRepo,
       blockRepo,
+      fileRepo,
     },
   };
 }

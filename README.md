@@ -78,7 +78,10 @@ npm run dev
 ```bash
 npm run start:unified
 ```
-Serves the built frontend, REST API, uploaded media, and Socket.IO WebSockets together on one port (`http://localhost:4000` and your LAN IPv4 address printed in the terminal). No cloud deployment is configured yet.
+Serves the built frontend, REST API, uploaded media (DB-backed with HTTP Range support), and Socket.IO WebSockets together on one port (`http://localhost:4000` and your LAN IPv4 address printed in the terminal).
+
+### 5. Deploy Permanently on Render (Free Tier + PostgreSQL)
+See [docs/DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md) for the 3-step blueprint guide using `render.yaml`. All messages, users, avatars, attachments, and voice notes persist permanently across restarts in PostgreSQL.
 
 ---
 

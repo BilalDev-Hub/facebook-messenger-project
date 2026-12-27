@@ -164,3 +164,12 @@ model BlockedUser {
   @@index([blockerId])
   @@index([blockedId])
 }
+
+model StoredFile {
+  id        String   @id @default(cuid())
+  filename  String   @unique
+  mimeType  String
+  sizeBytes Int
+  data      Bytes
+  createdAt DateTime @default(now())
+}

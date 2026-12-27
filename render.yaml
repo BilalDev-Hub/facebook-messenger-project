@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: facebook-messenger-app
+    runtime: node
+    plan: free
+    buildCommand: node scripts/render-build.mjs
+    startCommand: node scripts/render-start.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: DB_PROVIDER
+        value: postgresql
+      - key: CLIENT_URL
+        value: "*"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true

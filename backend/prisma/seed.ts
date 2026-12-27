@@ -6,6 +6,12 @@ const prisma = new PrismaClient();
 const DEMO_PASSWORD = 'Password123!';
 
 async function seed(): Promise<void> {
+  const existingUsers = await prisma.user.count();
+  if (existingUsers > 0) {
+    console.log('[Seed] Database already has users. Skipping seed to preserve data.');
+    return;
+  }
+
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
   const usersData = [

@@ -11,6 +11,8 @@
     "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\"",
     "test": "vitest run",
     "db:generate": "prisma generate",
+    "db:generate:pg": "prisma generate --schema=prisma/schema.postgres.prisma",
+    "db:push:pg": "prisma db push --skip-generate --schema=prisma/schema.postgres.prisma",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts"
   },

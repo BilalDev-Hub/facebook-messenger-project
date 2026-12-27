@@ -23,6 +23,7 @@ export function setupTestDatabase(): PrismaClient {
 }
 
 export async function resetTestDatabase(prisma: PrismaClient): Promise<void> {
+  await prisma.storedFile.deleteMany();
   await prisma.messageReceipt.deleteMany();
   await prisma.reaction.deleteMany();
   await prisma.attachment.deleteMany();

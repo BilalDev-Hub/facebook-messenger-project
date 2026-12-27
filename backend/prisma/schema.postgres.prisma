@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String           @id @default(cuid())
+  email            String           @unique
+  username         String           @unique
+  passwordHash     String
+  displayName      String
+  avatarUrl        String?
+  bio              String?
+  showActiveStatus Boolean          @default(true)
+  isOnline         Boolean          @default(false)
+  lastSeenAt       DateTime         @default(now())
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  refreshTokens        RefreshToken[]
+  participants         Participant[]
+  sentMessages         Message[]        @relation("MessageSender")
+  reactions            Reaction[]
+  receipts             MessageReceipt[]
+  createdConversations Conversation[]   @relation("ConversationCreator")
+  blockedUsers         BlockedUser[]    @relation("Blocker")
+  blockedByUsers       BlockedUser[]    @relation("Blocked")
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Conversation {
+  id            String    @id @default(cuid())
+  type          String    @default("DIRECT") // "DIRECT" | "GROUP"
+  name          String?
+  avatarUrl     String?
+  themeId       String    @default("classic")
+  quickEmoji    String    @default("👍")
+  createdById   String?
+  lastMessageAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  createdBy    User?         @relation("ConversationCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  participants Participant[]
+  messages     Message[]
+
+  @@index([lastMessageAt])
+}
+
+model Participant {
+  id             String    @id @default(cuid())
+  conversationId String
+  userId         String
+  role           String    @default("MEMBER") // "ADMIN" | "MEMBER"
+  nickname       String?
+  isMuted        Boolean   @default(false)
+  isArchived     Boolean   @default(false)
+  isPinned       Boolean   @default(false)
+  joinedAt       DateTime  @default(now())
+  lastReadAt     DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id                String    @id @default(cuid())
+  conversationId    String
+  senderId          String
+  type              String    @default("TEXT") // "TEXT" | "IMAGE" | "FILE" | "AUDIO" | "SYSTEM"
+  content           String?
+  replyToId         String?
+  isEdited          Boolean   @default(false)
+  editedAt          DateTime?
+  isForwarded       Boolean   @default(false)
+  deletedForAll     Boolean   @default(false)
+  deletedForUserIds String    @default("[]")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  conversation Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User             @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  replyTo      Message?         @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies      Message[]        @relation("MessageReplies")
+  attachments  Attachment[]
+  reactions    Reaction[]
+  receipts     MessageReceipt[]
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  messageId String
+  url       String
+  fileName  String
+  mimeType  String
+  sizeBytes Int
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+}
+
+model Reaction {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  emoji     String
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([messageId])
+}
+
+model MessageReceipt {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  status    String   @default("DELIVERED") // "DELIVERED" | "SEEN"
+  updatedAt DateTime @updatedAt
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([messageId])
+}
+
+model BlockedUser {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
+  @@index([blockedId])
+}
+
+model StoredFile {
+  id        String   @id @default(cuid())
+  filename  String   @unique
+  mimeType  String
+  sizeBytes Int
+  data      Bytes
+  createdAt DateTime @default(now())
+}
