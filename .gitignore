@@ -40,3 +40,7 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Local submission reports (keep locally, do not commit)
+docs/SCD_Project_Report_*.pdf
+docs/SCD_Project_Report_*.docx

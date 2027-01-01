@@ -1,4 +1,4 @@
-# Facebook Messenger — Software Construction & Development Project
+# Facebook Messenger Clone
 
 A full-stack **Facebook Messenger** web clone built with strict **Software Construction & Development (SCD)** best practices, clean layered architecture, real-time WebSockets, automated testing, permanent cloud PostgreSQL persistence, and documented AI engineering constraints.
 
